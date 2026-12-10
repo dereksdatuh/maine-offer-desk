@@ -394,6 +394,7 @@ tr.st-pipeline td{color:var(--muted)}
 <script>
 window.bootEngine = function () {
 if (window.__booted) return; window.__booted = 1;
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 const P = window.PLAN, T = window.TT, M = window.MORE;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'baxter2027-state';
@@ -956,7 +957,7 @@ function ics() {
 const MD = M.money || {};
 function MN() {
   S.money = S.money || {}; const m = S.money;
-  m.cfg = Object.assign({draw: MD.draw || 1500, every: MD.every || 14, bps: MD.bps || 75, avg: MD.avg || 350000, type: 'recoverable', start: '', goal: '', net: '', extra: '', method: 'avalanche', hide: false}, m.cfg || {});
+  m.cfg = Object.assign({draw: MD.draw || 1500, every: MD.every || 14, sched: 'semi', bps: MD.bps || 75, avg: MD.avg || 350000, type: 'recoverable', start: '', goal: '', net: '', extra: '', method: 'avalanche', hide: false}, m.cfg || {});
   ['deals', 'accts', 'bills', 'debts', 'scores', 'lines', 'goals', 'skip', 'done'].forEach(k => { m[k] = m[k] || {}; });
   m.changes = m.changes || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
   return m;
@@ -968,13 +969,17 @@ const vals = o => Object.entries(o || {}).map(([id, x]) => Object.assign({id}, x
 const comm = (m, d) => num(d.amount) * (num(d.bps) || num(m.cfg.bps)) / 10000;
 const earnedD = d => d.status === 'closed' || d.status === 'paid';
 function drawAmt(m, k) { let a = num(m.cfg.draw); m.changes.slice().sort((x, y) => x.from.localeCompare(y.from)).forEach(c => { if (c.from <= k) a = num(c.amt); }); return a; }
-function drawList(m, until) {
+const semi = m => m.cfg.sched !== 'biweekly';
+function payDates(m, until) {
   if (!m.cfg.start) return [];
-  const out = [], d = parseD(m.cfg.start), step = Math.max(7, num(m.cfg.every) || 14); let g = 0;
-  while (dkey(d) <= until && g++ < 2000) { const k = dkey(d); out.push([k, m.skip[k] ? 0 : drawAmt(m, k), !!m.skip[k]]); d.setDate(d.getDate() + step); }
+  const st = m.cfg.start, out = []; let g = 0;
+  if (semi(m)) { const d = parseD(st); d.setDate(1); while (g++ < 600) { const y = d.getFullYear(), mo = d.getMonth(), last = new Date(y, mo + 1, 0).getDate(); for (const day of [15, Math.min(30, last)]) { const k = dkey(new Date(y, mo, day)); if (k > until) return out; if (k >= st) out.push(k); } d.setMonth(mo + 1); } return out; }
+  const d = parseD(st); while (dkey(d) <= until && g++ < 2000) { out.push(dkey(d)); d.setDate(d.getDate() + 14); }
   return out;
 }
-function nextDraw(m, td) { if (!m.cfg.start) return null; const d = parseD(m.cfg.start), step = Math.max(7, num(m.cfg.every) || 14); let g = 0; while (dkey(d) <= td && g++ < 2000) d.setDate(d.getDate() + step); return dkey(d); }
+const schedTxt = m => semi(m) ? 'on the 15th and 30th' : 'every 2 weeks';
+function drawList(m, until) { return payDates(m, until).map(k => [k, m.skip[k] ? 0 : drawAmt(m, k), !!m.skip[k]]); }
+function nextDraw(m, td) { if (!m.cfg.start) return null; const far = new Date(); far.setDate(far.getDate() + 45); return payDates(m, dkey(far)).find(k => k > td) || null; }
 function drawSim(m, until, withPipe) {
   const ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
   vals(m.deals).forEach(x => { if (!x.date || x.date > until) return; if (earnedD(x) || (withPipe && x.status === 'pipeline')) ev.push({k: x.date, d: 0, c: comm(m, x), pipe: x.status === 'pipeline'}); });
@@ -1030,7 +1035,7 @@ V.money = () => {
   const now = drawSim(m, td, false);
   const horizon = vals(m.deals).filter(d => d.status === 'pipeline' && d.date > td).map(d => d.date).sort().pop() || td;
   const fut = drawSim(m, horizon > td ? horizon : td, true);
-  const perYear = 365.25 / Math.max(7, num(c.every) || 14), drawMo = num(c.draw) * perYear / 12;
+  const perYear = semi(m) ? 24 : 26.09, drawMo = num(c.draw) * perYear / 12;
   const rec = c.type === 'recoverable';
   const deals = vals(m.deals).sort((a, b) => str(b.date).localeCompare(str(a.date)));
   const pipe = deals.filter(d => d.status === 'pipeline'), pipeC = pipe.reduce((a, d) => a + comm(m, d), 0);
@@ -1056,7 +1061,7 @@ V.money = () => {
   const owedNow = rec ? now.owed : 0, toBreakLoans = perLoan ? Math.ceil(owedNow / perLoan) : 0;
   const drawRows = drawList(m, td).reverse().slice(0, 8);
   const split = m.split, splitT = num(split.save) + num(split.debt) + num(split.goals) + num(split.spend);
-  const status = !c.start ? `<b>Set your first draw date below</b><span>Any past payday works. The app adds ${mv(num(c.draw))} every ${num(c.every) || 14} days on its own.</span>`
+  const status = !c.start ? `<b>Set your first draw date below</b><span>Any past payday works. The app adds ${mv(num(c.draw))} ${schedTxt(m)} on its own.</span>`
     : rec ? (owedNow > 0 ? `<b>${mv(owedNow)} to break out of the draw</b><span>That's ${mv(owedNow / rate)} in closed loans, about ${toBreakLoans} ${toBreakLoans === 1 ? 'loan' : 'loans'} at ${mv(avg)}. ${fut.brk && fut.brk > td ? `With your pipeline you break out around <b>${fmt(parseD(fut.brk))}</b>.` : pipe.length ? `If your pipeline closes on time you'd still owe ${mv(fut.owed)} back by ${fmt(parseD(horizon))}.` : 'Add your pipeline to see when you break out.'}</span>`
       : `<b>You're out of the draw</b><span>Commission is ahead of draws by ${mv(now.cc - now.cd)}. Every closing now pays you everything over the draw.</span>`)
     : `<b>Non-recoverable draw</b><span>The draw is yours. You get extra when a pay period's commission beats ${mv(num(c.draw))}: that's ${mv(num(c.draw) / rate)} closed in a period.</span>`;
@@ -1067,7 +1072,7 @@ V.money = () => {
   <div class="grid kpis six">
    <div class="card"><div class="kl">Draw balance</div><div class="big"><span class="mv">${usd(rec ? owedNow : 0)}</span></div><span>${rec ? (owedNow > 0 ? 'owed back from commissions' : 'nothing owed back') : 'non-recoverable'}</span></div>
    <div class="card"><div class="kl">Loans to break out</div><div class="big">${rec && c.start ? toBreakLoans : '–'}</div><span>at ${mv(avg)} and ${num(c.bps)} bps</span></div>
-   <div class="card"><div class="kl">Next draw</div><div class="big sm">${nd ? fmt(parseD(nd)) : 'Set it'}</div><span>${nd ? mv(drawAmt(m, nd)) + ' · every ' + (num(c.every) || 14) + ' days' : 'First draw date below'}</span></div>
+   <div class="card"><div class="kl">Next draw</div><div class="big sm">${nd ? fmt(parseD(nd)) : 'Set it'}</div><span>${nd ? mv(drawAmt(m, nd)) + ' · ' + (semi(m) ? '15th and 30th' : 'every 2 weeks') : 'First draw date below'}</span></div>
    <div class="card"><div class="kl">${td.slice(0, 4)} commission</div><div class="big"><span class="mv">${usd(ytdC)}</span></div><span>${ytd.length} closed · ${mv(ytdV)} in loans</span></div>
    <div class="card"><div class="kl">Net worth (simple)</div><div class="big"><span class="mv">${usd(assets - debtT)}</span></div><span>accounts minus debts</span></div>
    <div class="card"><div class="kl">Credit</div><div class="big">${mid != null ? mid : '–'}</div><span>${tri.length === 3 ? 'middle of 3 bureaus' : scores[0] ? 'latest: ' + esc(scores[0].who) : 'add a score below'}</span></div>
@@ -1079,8 +1084,8 @@ V.money = () => {
   <div class="cols">
    <div><h3>Your setup</h3><div class="fills mset">
     <label>Draw per check<input data-mcfg="draw" inputmode="decimal" value="${esc(String(c.draw))}"></label>
-    <label>Every (days)<input data-mcfg="every" type="number" min="7" value="${esc(String(c.every))}"></label>
-    <label>First draw date<input data-mcfg="start" type="date" value="${esc(c.start)}"></label>
+    <label>Paid<select data-mcfg="sched"><option value="semi"${semi(m) ? ' selected' : ''}>15th and 30th</option><option value="biweekly"${semi(m) ? '' : ' selected'}>Every 2 weeks</option></select></label>
+    <label>First draw (any past payday)<input data-mcfg="start" type="date" value="${esc(c.start)}"></label>
     <label>Your bps per loan<input data-mcfg="bps" type="number" step="any" value="${esc(String(c.bps))}"></label>
     <label>Average loan<input data-mcfg="avg" inputmode="decimal" value="${esc(String(c.avg))}"></label>
     <label>Draw type<select data-mcfg="type"><option value="recoverable"${rec ? ' selected' : ''}>Recoverable</option><option value="nonrec"${rec ? '' : ' selected'}>Non-recoverable</option></select></label>
@@ -1091,7 +1096,7 @@ V.money = () => {
    ${m.changes.length ? `<ul class="rl">${m.changes.slice().sort((a, b) => a.from.localeCompare(b.from)).map((ch, i) => `<li class="spread"><span>From ${fmt(parseD(ch.from))} ${parseD(ch.from).getFullYear()}: ${mv(num(ch.amt))} a check</span><button class="ghost" type="button" data-mchdel="${esc(ch.from)}">Remove</button></li>`).join('')}</ul>` : ''}
    </div>
    <div><h3>The math</h3><ul class="rl mathl">
-    <li><b>Your draw:</b> ${mv(num(c.draw))} every ${num(c.every) || 14} days is about ${mv(drawMo)} a month and ${mv(num(c.draw) * perYear)} a year.</li>
+    <li><b>Your draw:</b> ${mv(num(c.draw))} ${schedTxt(m)} is ${mv(drawMo)} a month and ${mv(num(c.draw) * perYear)} a year.</li>
     <li><b>Each loan:</b> ${num(c.bps)} bps is ${mv(100000 * rate)} per $100,000. A ${mv(avg)} loan pays ${mv(perLoan)}.</li>
     <li><b>To cover the draw:</b> ${mv(drawMo / rate)} closed a month, about ${(drawMo / perLoan).toFixed(1)} loans a month at your average.</li>
     ${rec && c.start ? `<li><b>To break out today:</b> ${owedNow > 0 ? `${mv(owedNow)} more commission, which is ${mv(owedNow / rate)} in loans or ${toBreakLoans} at your average.` : 'You\'re already out.'}</li>` : ''}
