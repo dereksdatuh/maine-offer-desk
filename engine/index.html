@@ -311,6 +311,50 @@ input[type=date],input[type=time]{color-scheme:dark}
 footer{padding:26px max(5vw,16px) 36px;background:#040B17;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim);display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 footer img{height:50px}
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--blue2);font-weight:600}.stack td:empty{display:none}.fb{grid-template-columns:110px 1fr}.plate{display:none}}
+/* money */
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.mhead .acts{align-items:center}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer;position:relative;overflow:hidden}.filebtn input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis .big{font-size:clamp(28px,3.4vw,44px);white-space:nowrap}
+@media(max-width:900px){.kpis,.kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{gap:10px}.kpis .big{font-size:25px}.kpis .card{padding:14px 12px}.kpis .kl{font-size:11px;letter-spacing:.04em}.kpis .card span{font-size:13px}}
+.kl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sky);margin-bottom:8px}
+.big.sm{font-size:clamp(26px,3vw,36px)}
+.card .mbar{margin-top:12px}
+.mstat .breakbar{margin-top:10px;max-width:560px}.mstat .breakbar small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+.mstat div>span{display:block;color:#CFDDF4;font-size:14.5px;margin-top:2px}
+.big .mv,.card .big span{font-size:inherit;color:inherit}
+.agenda .mv,.card span .mv{display:inline;font-size:inherit;color:inherit}
+td .acts{flex-wrap:nowrap}td .ghost{height:32px;padding:0 9px;font-size:12.5px}
+.mbar.warm i{background:linear-gradient(90deg,#C98A1E,#F2B54A);box-shadow:none}.mbar.hot i{background:linear-gradient(90deg,#E5484D,#FF6B6B);box-shadow:none}.mbar.done i{background:linear-gradient(90deg,var(--green),var(--mint))}
+.mset{margin-top:10px;max-width:none}
+.mset label,.splits label{color:var(--muted)}
+.mset select{border:1px solid var(--line2);background:var(--field);padding:10px 12px;font-size:16px;border-radius:11px;min-height:48px;width:100%;color:#fff}
+form.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-size:14px;color:var(--muted);font-weight:600}
+form.inline input{height:40px;border:1px solid var(--line2);background:var(--field);border-radius:10px;padding:0 10px;color:#fff;font-size:15px;width:auto;max-width:170px}
+.spread{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.mathl li{color:#D5E2F7}.mathl b{color:#fff}
+.mnotes{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(6,15,30,.4);border:1px solid var(--line);font-size:14.5px;color:var(--muted)}.mnotes p{margin:0 0 8px}.mnotes p:last-child{margin:0}.mnotes b{color:#fff}
+.mchart{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 4px;min-height:120px}
+.mleg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--muted);margin:2px 0 6px 6px}
+.mleg i,.mtip i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:3px}
+i.s1{background:#C98A1E}i.s2{background:#2FA8D8}
+.mwrap{position:relative}.mwrap svg{display:block;max-width:100%}
+.mchart .ln{fill:none;stroke-width:2;stroke-linejoin:round}.mchart .ln.s1{stroke:#C98A1E}.mchart .ln.s2{stroke:#2FA8D8}.mchart .dash{stroke-dasharray:5 5;opacity:.85}
+.mchart .gl{stroke:rgba(122,170,245,.12);stroke-width:1}.mchart .ax{fill:var(--dim);font-size:11.5px;font-family:Archivo,Arial,sans-serif}
+.mchart .el{fill:var(--text);font-size:12.5px;font-weight:700;font-family:Archivo,Arial,sans-serif}
+.mchart .tdl{stroke:rgba(130,189,255,.45);stroke-dasharray:2 4}.mchart .xh{stroke:rgba(234,242,255,.5);stroke-width:1}
+.mtip{position:absolute;pointer-events:none;background:#081530;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:13px;box-shadow:0 12px 30px -10px rgba(0,0,0,.7);min-width:170px}
+.mtip b{display:block;color:#fff;margin-bottom:3px}.mtip span{display:block;color:var(--muted)}
+.dsub{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+tr.st-pipeline td{color:var(--muted)}
+.splits{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.splits small{display:block;color:var(--blue2);font-weight:700;font-size:13.5px}
+.warnn{color:var(--amber)}
+.ghost.arm{background:rgba(255,107,107,.18);border-color:#FF6B6B;color:#fff}
+.hidenum .mv{filter:blur(8px);user-select:none}
+.mform .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.mbal{width:120px!important;margin:0!important}
 /* motion */
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(90px,60px) scale(1.15)}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -459,7 +503,7 @@ const linkify = h => h.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]]/g, u => `<a hr
 const quote = (txt, label) => { const id = 'q' + (qid++); return `<div class="qrow">${label ? `<h3 style="margin:0">${esc(label)}</h3>` : '<span></span>'}<button class="copy" type="button" data-copy="${id}">Copy</button></div><div class="quote" id="${id}">${linkify(esc(txt))}</div>`; };
 
 /* tabs */
-const TABS = [['today','Today'],['posts','Today\'s posts'],['calendar','Calendar'],['canvass','Door hangers'],['score','Scoreboard'],['tiktok','TikTok'],['dms','Agent DMs'],['agents','Realtors'],['talk','Talk + intros'],['borrowers','Borrowers + shows'],['rooms','Rooms'],['plan','The plan'],['giving','Giving'],['first30','First 30 days'],['rules','Rules + budget']];
+const TABS = [['today','Today'],['posts','Today\'s posts'],['calendar','Calendar'],['canvass','Door hangers'],['score','Scoreboard'],['money','Money'],['tiktok','TikTok'],['dms','Agent DMs'],['agents','Realtors'],['talk','Talk + intros'],['borrowers','Borrowers + shows'],['rooms','Rooms'],['plan','The plan'],['giving','Giving'],['first30','First 30 days'],['rules','Rules + budget']];
 document.getElementById('tabs').innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-k="${k}">${l}</a>`).join('');
 document.getElementById('views').innerHTML = TABS.map(([k]) => `<section class="view" id="v-${k}"></section>`).join('');
 
@@ -908,8 +952,242 @@ function ics() {
   L.push('END:VCALENDAR'); return L.join('\r\n');
 }
 
+/* ---------- Money: draw, deals, cash, debts, credit, tradelines, goals. Saved only to you (this device, or your own account in Claude). ---------- */
+const MD = M.money || {};
+function MN() {
+  S.money = S.money || {}; const m = S.money;
+  m.cfg = Object.assign({draw: MD.draw || 1500, every: MD.every || 14, bps: MD.bps || 75, avg: MD.avg || 350000, type: 'recoverable', start: '', goal: '', net: '', extra: '', method: 'avalanche', hide: false}, m.cfg || {});
+  ['deals', 'accts', 'bills', 'debts', 'scores', 'lines', 'goals', 'skip', 'done'].forEach(k => { m[k] = m[k] || {}; });
+  m.changes = m.changes || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
+  return m;
+}
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[$,%\s]/g, '')); return isFinite(n) ? n : 0; };
+const usd = (n, d = 0) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const mv = (n, d) => `<span class="mv">${usd(n, d)}</span>`;
+const vals = o => Object.entries(o || {}).map(([id, x]) => Object.assign({id}, x));
+const comm = (m, d) => num(d.amount) * (num(d.bps) || num(m.cfg.bps)) / 10000;
+const earnedD = d => d.status === 'closed' || d.status === 'paid';
+function drawAmt(m, k) { let a = num(m.cfg.draw); m.changes.slice().sort((x, y) => x.from.localeCompare(y.from)).forEach(c => { if (c.from <= k) a = num(c.amt); }); return a; }
+function drawList(m, until) {
+  if (!m.cfg.start) return [];
+  const out = [], d = parseD(m.cfg.start), step = Math.max(7, num(m.cfg.every) || 14); let g = 0;
+  while (dkey(d) <= until && g++ < 2000) { const k = dkey(d); out.push([k, m.skip[k] ? 0 : drawAmt(m, k), !!m.skip[k]]); d.setDate(d.getDate() + step); }
+  return out;
+}
+function nextDraw(m, td) { if (!m.cfg.start) return null; const d = parseD(m.cfg.start), step = Math.max(7, num(m.cfg.every) || 14); let g = 0; while (dkey(d) <= td && g++ < 2000) d.setDate(d.getDate() + step); return dkey(d); }
+function drawSim(m, until, withPipe) {
+  const ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
+  vals(m.deals).forEach(x => { if (!x.date || x.date > until) return; if (earnedD(x) || (withPipe && x.status === 'pipeline')) ev.push({k: x.date, d: 0, c: comm(m, x), pipe: x.status === 'pipeline'}); });
+  ev.sort((a, b) => a.k.localeCompare(b.k) || b.d - a.d);
+  let cd = 0, cc = 0, owed = 0, paid = 0, brk = null; const pts = [];
+  ev.forEach(e => {
+    cd += e.d; cc += e.c;
+    if (m.cfg.type === 'recoverable') { owed += e.d; if (e.c) { paid += Math.max(0, e.c - owed); owed = Math.max(0, owed - e.c); } }
+    if (!brk && cd > 0 && cc >= cd && e.c) brk = e.k;
+    pts.push([e.k, cd, cc]);
+  });
+  if (m.cfg.type !== 'recoverable') { const per = {}; drawList(m, until).forEach(([k, a]) => { per[k] = {d: a, c: 0}; }); const keys = Object.keys(per).sort(); vals(m.deals).forEach(x => { if (!x.date || x.date > until || !(earnedD(x) || (withPipe && x.status === 'pipeline'))) return; let pk = keys.filter(k => k <= x.date).pop(); if (pk) per[pk].c += comm(m, x); }); paid = Object.values(per).reduce((a, p) => a + Math.max(0, p.c - p.d), 0); owed = 0; }
+  return {cd, cc, owed, paid, brk, pts};
+}
+function payoff(m) {
+  let ds = vals(m.debts).filter(d => num(d.bal) > 0).map(d => ({n: str(d.name) || 'Debt', b: num(d.bal), r: num(d.apr) / 1200, min: num(d.min)}));
+  if (!ds.length) return null;
+  const extra = num(m.cfg.extra), avalanche = m.cfg.method !== 'snowball';
+  let mo = 0, interest = 0; const order = [];
+  while (ds.some(d => d.b > 0.005) && mo < 600) {
+    mo++; let pool = extra;
+    ds.forEach(d => { if (d.b <= 0) { pool += d.min; return; } const i = d.b * d.r; interest += i; d.b += i; const p = Math.min(d.b, d.min); d.b -= p; pool += d.min - p; });
+    const live = ds.filter(d => d.b > 0.005).sort((a, b) => avalanche ? b.r - a.r || a.b - b.b : a.b - b.b || b.r - a.r);
+    for (const d of live) { if (pool <= 0) break; const p = Math.min(pool, d.b); d.b -= p; pool -= p; }
+    ds.forEach(d => { if (d.b <= 0.005 && !d.done) { d.done = 1; d.b = 0; order.push([d.n, mo]); } });
+  }
+  return {mo, interest, order, stuck: mo >= 600};
+}
+const monthsFrom = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return MONTHS[d.getMonth()] + ' ' + d.getFullYear(); };
+const MF = {
+  deals: [['label', 'Deal nickname (no borrower names)', 'text', 'Saco purchase, FHA'], ['date', 'Close date', 'date'], ['amount', 'Loan amount', 'money', '350,000'], ['bps', 'Your bps', 'number', '75'], ['status', 'Status', 'select', ['pipeline', 'closed', 'paid']]],
+  accts: [['name', 'Account', 'text', 'Checking'], ['kind', 'Type', 'select', ['checking', 'savings', 'investment', 'retirement', 'other']], ['bal', 'Balance', 'money', '0']],
+  bills: [['name', 'Bill', 'text', 'Rent, car insurance, phone'], ['amt', 'Per month', 'money', '0'], ['due', 'Due day', 'number', '1']],
+  debts: [['name', 'Debt', 'text', 'Visa'], ['type', 'Type', 'select', ['card', 'auto', 'student', 'personal', 'other']], ['bal', 'Balance', 'money', '0'], ['limit', 'Credit limit (cards)', 'money', '0'], ['apr', 'APR %', 'number', '24.99'], ['min', 'Minimum a month', 'money', '0'], ['due', 'Due day', 'number', '15']],
+  scores: [['date', 'Date', 'date'], ['who', 'Bureau or app', 'select', ['Experian', 'Equifax', 'TransUnion', 'Credit Karma', 'Card app', 'Other']], ['score', 'Score', 'number', '720']],
+  lines: [['name', 'Creditor', 'text', 'Capital One'], ['type', 'Type', 'select', ['revolving', 'installment', 'mortgage', 'other']], ['opened', 'Opened', 'month'], ['limit', 'Limit or original amount', 'money', '0'], ['bal', 'Balance', 'money', '0'], ['owner', 'Yours or AU', 'select', ['primary', 'authorized user']], ['status', 'Status', 'select', ['open', 'closed']], ['lates', 'Late payments', 'number', '0']],
+  goals: [['name', 'Goal', 'text', 'Emergency fund: 3 months of bills'], ['target', 'Target', 'money', '0'], ['saved', 'Saved so far', 'money', '0'], ['by', 'By', 'date']]
+};
+let mEdit = null, mArm = null;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function mForm(col, title) {
+  const m = MN(), ed = mEdit && mEdit.col === col ? m[col][mEdit.id] : null, v = ed || {};
+  return `<form class="evf mform" data-madd="${col}"><h3>${ed ? 'Edit' : title}</h3><div class="two">${MF[col].map(([k, l, t, ph]) => {
+    const val = v[k] != null ? v[k] : (t === 'select' ? '' : (k === 'bps' ? m.cfg.bps : ''));
+    if (t === 'select') return `<label>${l}<select name="${k}">${ph.map(o => `<option value="${o}"${String(val) === o ? ' selected' : ''}>${cap(o)}</option>`).join('')}</select></label>`;
+    return `<label>${l}<input name="${k}" ${t === 'money' ? 'inputmode="decimal"' : t === 'number' ? 'type="number" step="any" inputmode="decimal"' : `type="${t}"`} value="${esc(String(val))}" placeholder="${esc(ph || '')}"${k === MF[col][0][0] ? ' required' : ''}></label>`;
+  }).join('')}</div><div class="qrow" style="justify-content:flex-start;margin-top:4px"><button class="btn g sm" type="submit">${ed ? 'Save' : 'Add'}</button>${ed ? '<button class="ghost" type="button" data-mx="1">Cancel</button>' : ''}</div></form>`;
+}
+const mActs = (col, id) => `<span class="acts"><button class="ghost" type="button" data-medit="${col}:${esc(id)}">Edit</button><button class="ghost${mArm === col + ':' + id ? ' arm' : ''}" type="button" data-mdel="${col}:${esc(id)}">${mArm === col + ':' + id ? 'Sure?' : 'Delete'}</button></span>`;
+const meter = (pct, cls) => `<div class="bar mbar ${cls || ''}"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></i></div>`;
+V.money = () => {
+  const m = MN(), c = m.cfg, td = dkey(new Date()), rate = num(c.bps) / 10000, avg = num(c.avg) || 350000, perLoan = avg * rate;
+  const now = drawSim(m, td, false);
+  const horizon = vals(m.deals).filter(d => d.status === 'pipeline' && d.date > td).map(d => d.date).sort().pop() || td;
+  const fut = drawSim(m, horizon > td ? horizon : td, true);
+  const perYear = 365.25 / Math.max(7, num(c.every) || 14), drawMo = num(c.draw) * perYear / 12;
+  const rec = c.type === 'recoverable';
+  const deals = vals(m.deals).sort((a, b) => str(b.date).localeCompare(str(a.date)));
+  const pipe = deals.filter(d => d.status === 'pipeline'), pipeC = pipe.reduce((a, d) => a + comm(m, d), 0);
+  const ytd = deals.filter(d => earnedD(d) && str(d.date).slice(0, 4) === td.slice(0, 4));
+  const ytdC = ytd.reduce((a, d) => a + comm(m, d), 0), ytdV = ytd.reduce((a, d) => a + num(d.amount), 0);
+  const nd = nextDraw(m, td);
+  const accts = vals(m.accts), cash = accts.filter(a => a.kind === 'checking' || a.kind === 'savings').reduce((a, x) => a + num(x.bal), 0);
+  const assets = accts.reduce((a, x) => a + num(x.bal), 0), savings = accts.filter(a => a.kind === 'savings').reduce((a, x) => a + num(x.bal), 0);
+  const debts = vals(m.debts), debtT = debts.reduce((a, d) => a + num(d.bal), 0), mins = debts.reduce((a, d) => a + num(d.min), 0);
+  const cards = debts.filter(d => d.type === 'card' && num(d.limit) > 0), cb = cards.reduce((a, d) => a + num(d.bal), 0), cl = cards.reduce((a, d) => a + num(d.limit), 0), util = cl ? cb / cl * 100 : null;
+  const bills = vals(m.bills), billT = bills.reduce((a, b) => a + num(b.amt), 0);
+  const takeMo = num(c.net) * perYear / 12, left = takeMo - billT - mins;
+  const scores = vals(m.scores).sort((a, b) => str(b.date).localeCompare(str(a.date)));
+  const latest = {}; scores.forEach(s => { if (!latest[s.who]) latest[s.who] = s; });
+  const tri = ['Experian', 'Equifax', 'TransUnion'].map(b => latest[b]).filter(Boolean).map(s => num(s.score)).sort((a, b) => a - b);
+  const mid = tri.length === 3 ? tri[1] : (scores[0] ? num(scores[0].score) : null);
+  const po = payoff(m);
+  const lines = vals(m.lines), open = lines.filter(l => l.status !== 'closed');
+  const age = l => { if (!/^\d{4}-\d{2}/.test(str(l.opened))) return null; const [y, mo] = l.opened.split('-').map(Number); const n = new Date(); return (n.getFullYear() - y) * 12 + n.getMonth() + 1 - mo; };
+  const ages = lines.map(age).filter(a => a != null), aaoa = ages.length ? ages.reduce((a, b) => a + b, 0) / ages.length / 12 : null, oldest = ages.length ? Math.max(...ages) / 12 : null;
+  const seasoned = open.filter(l => (age(l) || 0) >= 12).length, revOpen = open.filter(l => l.type === 'revolving').length, au = lines.filter(l => l.owner === 'authorized user').length, lates = lines.reduce((a, l) => a + num(l.lates), 0);
+  const goals = vals(m.goals);
+  const owedNow = rec ? now.owed : 0, toBreakLoans = perLoan ? Math.ceil(owedNow / perLoan) : 0;
+  const drawRows = drawList(m, td).reverse().slice(0, 8);
+  const split = m.split, splitT = num(split.save) + num(split.debt) + num(split.goals) + num(split.spend);
+  const status = !c.start ? `<b>Set your first draw date below</b><span>Any past payday works. The app adds ${mv(num(c.draw))} every ${num(c.every) || 14} days on its own.</span>`
+    : rec ? (owedNow > 0 ? `<b>${mv(owedNow)} to break out of the draw</b><span>That's ${mv(owedNow / rate)} in closed loans, about ${toBreakLoans} ${toBreakLoans === 1 ? 'loan' : 'loans'} at ${mv(avg)}. ${fut.brk && fut.brk > td ? `With your pipeline you break out around <b>${fmt(parseD(fut.brk))}</b>.` : pipe.length ? `If your pipeline closes on time you'd still owe ${mv(fut.owed)} back by ${fmt(parseD(horizon))}.` : 'Add your pipeline to see when you break out.'}</span>`
+      : `<b>You're out of the draw</b><span>Commission is ahead of draws by ${mv(now.cc - now.cd)}. Every closing now pays you everything over the draw.</span>`)
+    : `<b>Non-recoverable draw</b><span>The draw is yours. You get extra when a pay period's commission beats ${mv(num(c.draw))}: that's ${mv(num(c.draw) / rate)} closed in a period.</span>`;
+  const pctOut = now.cd ? Math.min(100, now.cc / now.cd * 100) : 0;
+  return `<div class="band hero money${c.hide ? ' hidenum' : ''}" id="moneyband"><div class="wrap">
+  <div class="mhead"><h2>Money<span class="acc">your draw, your deals, your whole picture</span></h2><div class="acts"><label class="tog"><input type="checkbox" id="mhide" ${c.hide ? 'checked' : ''}> Hide numbers</label>${canDl() ? '<button class="ghost" type="button" id="mexport" data-label="Back up">Back up</button>' : ''}<label class="ghost filebtn">Restore<input type="file" id="mimport" accept="application/json,.json"></label></div></div>
+  <p class="lede">Private to you. ${window.ENGINE_ENC ? 'On this site it saves on this device only and never goes to GitHub. Use Back up to move it to another device.' : 'It saves to your own account, and only you can see it.'} Nothing here goes into the vault or any other tool.</p>
+  <div class="grid kpis six">
+   <div class="card"><div class="kl">Draw balance</div><div class="big"><span class="mv">${usd(rec ? owedNow : 0)}</span></div><span>${rec ? (owedNow > 0 ? 'owed back from commissions' : 'nothing owed back') : 'non-recoverable'}</span></div>
+   <div class="card"><div class="kl">Loans to break out</div><div class="big">${rec && c.start ? toBreakLoans : '–'}</div><span>at ${mv(avg)} and ${num(c.bps)} bps</span></div>
+   <div class="card"><div class="kl">Next draw</div><div class="big sm">${nd ? fmt(parseD(nd)) : 'Set it'}</div><span>${nd ? mv(drawAmt(m, nd)) + ' · every ' + (num(c.every) || 14) + ' days' : 'First draw date below'}</span></div>
+   <div class="card"><div class="kl">${td.slice(0, 4)} commission</div><div class="big"><span class="mv">${usd(ytdC)}</span></div><span>${ytd.length} closed · ${mv(ytdV)} in loans</span></div>
+   <div class="card"><div class="kl">Net worth (simple)</div><div class="big"><span class="mv">${usd(assets - debtT)}</span></div><span>accounts minus debts</span></div>
+   <div class="card"><div class="kl">Credit</div><div class="big">${mid != null ? mid : '–'}</div><span>${tri.length === 3 ? 'middle of 3 bureaus' : scores[0] ? 'latest: ' + esc(scores[0].who) : 'add a score below'}</span></div>
+  </div>
+  <div class="smart mstat"><div class="smart-i" aria-hidden="true"></div><div>${status}${c.start && rec ? `<div class="breakbar">${meter(pctOut)}<small>${mv(now.cc)} earned of ${mv(now.cd)} drawn</small></div>` : ''}</div></div>
+  </div></div>
+
+  <div class="band alt money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>The draw<span class="acc">and what it takes to break out</span></h2>
+  <div class="cols">
+   <div><h3>Your setup</h3><div class="fills mset">
+    <label>Draw per check<input data-mcfg="draw" inputmode="decimal" value="${esc(String(c.draw))}"></label>
+    <label>Every (days)<input data-mcfg="every" type="number" min="7" value="${esc(String(c.every))}"></label>
+    <label>First draw date<input data-mcfg="start" type="date" value="${esc(c.start)}"></label>
+    <label>Your bps per loan<input data-mcfg="bps" type="number" step="any" value="${esc(String(c.bps))}"></label>
+    <label>Average loan<input data-mcfg="avg" inputmode="decimal" value="${esc(String(c.avg))}"></label>
+    <label>Draw type<select data-mcfg="type"><option value="recoverable"${rec ? ' selected' : ''}>Recoverable</option><option value="nonrec"${rec ? '' : ' selected'}>Non-recoverable</option></select></label>
+    <label>Take-home per check<input data-mcfg="net" inputmode="decimal" value="${esc(String(c.net))}" placeholder="after taxes"></label>
+    <label>Income goal a year<input data-mcfg="goal" inputmode="decimal" value="${esc(String(c.goal))}" placeholder="100,000"></label>
+   </div>
+   <form class="inline" data-mchange="1"><span>Draw changes on</span><input name="from" type="date" required><span>to</span><input name="amt" inputmode="decimal" placeholder="1,500" required><button class="btn sm" type="submit">Save change</button></form>
+   ${m.changes.length ? `<ul class="rl">${m.changes.slice().sort((a, b) => a.from.localeCompare(b.from)).map((ch, i) => `<li class="spread"><span>From ${fmt(parseD(ch.from))} ${parseD(ch.from).getFullYear()}: ${mv(num(ch.amt))} a check</span><button class="ghost" type="button" data-mchdel="${esc(ch.from)}">Remove</button></li>`).join('')}</ul>` : ''}
+   </div>
+   <div><h3>The math</h3><ul class="rl mathl">
+    <li><b>Your draw:</b> ${mv(num(c.draw))} every ${num(c.every) || 14} days is about ${mv(drawMo)} a month and ${mv(num(c.draw) * perYear)} a year.</li>
+    <li><b>Each loan:</b> ${num(c.bps)} bps is ${mv(100000 * rate)} per $100,000. A ${mv(avg)} loan pays ${mv(perLoan)}.</li>
+    <li><b>To cover the draw:</b> ${mv(drawMo / rate)} closed a month, about ${(drawMo / perLoan).toFixed(1)} loans a month at your average.</li>
+    ${rec && c.start ? `<li><b>To break out today:</b> ${owedNow > 0 ? `${mv(owedNow)} more commission, which is ${mv(owedNow / rate)} in loans or ${toBreakLoans} at your average.` : 'You\'re already out.'}</li>` : ''}
+    ${pipe.length ? `<li><b>Your pipeline:</b> ${pipe.length} ${pipe.length === 1 ? 'deal' : 'deals'} worth ${mv(pipeC)} in commission${rec && c.start ? (fut.brk && fut.brk > td ? `. If they close on time you break out around ${fmt(parseD(fut.brk))}.` : fut.owed > 0 ? `. Even if they all close you'd still owe ${mv(fut.owed)} back.` : '.') : '.'}</li>` : ''}
+    ${num(c.goal) ? `<li><b>Your goal:</b> ${mv(num(c.goal))} a year takes ${mv(num(c.goal) / rate)} in loans, about ${(num(c.goal) / 12 / perLoan).toFixed(1)} loans a month.</li>` : ''}
+    ${rec && c.start ? `<li><b>Paid to you over the draw so far:</b> ${mv(now.paid)}.</li>` : ''}
+   </ul>
+   ${M.money ? `<div class="mnotes">${M.money.drawNotes.map(n => `<p><b>${esc(n[0])}.</b> ${esc(n[1])}</p>`).join('')}</div>` : ''}</div>
+  </div>
+  ${c.start ? `<h3 style="margin-top:28px">Draws vs commission</h3><p class="note" style="margin-top:0">Running totals since your first draw. Dashed is your pipeline, if it closes on time.</p><div id="mchart" class="mchart"></div>` : ''}
+  </div></div>
+
+  <div class="band money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Deals<span class="acc">${num(c.bps)} bps each, pipeline to paid</span></h2>
+  <div class="cols"><div>${deals.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Close</th><th>Deal</th><th>Loan</th><th>Status</th><th>You earn</th><th></th></tr></thead><tbody>${deals.map(d => `<tr class="st-${esc(d.status)}"><td>${d.date ? fmt(parseD(d.date)) : '–'}</td><td>${esc(str(d.label))}</td><td>${mv(num(d.amount))}</td><td><span class="ptag ${d.status === 'pipeline' ? 'mv' : 'me'}">${cap(str(d.status))}</span></td><td>${mv(comm(m, d))}</td><td>${mActs('deals', d.id)}</td></tr>`).join('')}</tbody></table></div>
+   <p class="note">Pipeline ${mv(pipeC)} · Closed this year ${mv(ytdC)}. Nicknames only, no borrower names or loan details.</p>` : '<p class="note">No deals yet. Add your pipeline and closings; the draw math updates as you go.</p>'}</div>
+   <div>${mForm('deals', 'Add a deal')}</div></div>
+  ${c.start ? `<h3 style="margin-top:28px">Draw checks</h3><div class="scroll"><table class="stack"><thead><tr><th>Payday</th><th>Draw</th><th></th></tr></thead><tbody>${drawRows.map(([k, a, sk]) => `<tr><td>${fmt(parseD(k))} ${parseD(k).getFullYear()}</td><td>${sk ? '<span class="ptag">Skipped</span>' : mv(a)}</td><td><button class="linkbtn" type="button" data-mskip="${k}">${sk ? 'Undo' : 'Didn\'t get it'}</button></td></tr>`).join('')}</tbody></table></div><p class="note">The newest 8. Each new payday adds itself.</p>` : ''}
+  </div></div>
+
+  <div class="band alt money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Cash<span class="acc">checking, savings and the monthly flow</span></h2>
+  <div class="grid kpis"><div class="card"><div class="kl">Checking + savings</div><div class="big"><span class="mv">${usd(cash)}</span></div><span>${accts.length} ${accts.length === 1 ? 'account' : 'accounts'}</span></div>
+   <div class="card"><div class="kl">Monthly bills + minimums</div><div class="big"><span class="mv">${usd(billT + mins)}</span></div><span>${mv(billT)} bills · ${mv(mins)} debt minimums</span></div>
+   <div class="card"><div class="kl">Left each month</div><div class="big"><span class="mv">${num(c.net) ? usd(left) : '–'}</span></div><span>${num(c.net) ? 'take-home ' + mv(takeMo) + ' minus bills and minimums' : 'add take-home per check above'}</span></div>
+   <div class="card"><div class="kl">Emergency fund</div><div class="big">${billT + mins ? (savings / (billT + mins)).toFixed(1) : '–'}</div><span>months of bills in savings</span></div></div>
+  <div class="cols"><div><h3>Accounts</h3>${accts.length ? `<ul class="agenda">${accts.map(a => `<li><div><b>${esc(str(a.name))}</b><span>${cap(str(a.kind || 'other'))}${a.t ? ' · updated ' + fmt(parseD(a.t)) : ''}</span></div><div class="acts"><input class="small mbal" data-mbal="${esc(a.id)}" inputmode="decimal" value="${esc(String(a.bal || ''))}" aria-label="${esc(str(a.name))} balance">${mActs('accts', a.id)}</div></li>`).join('')}</ul><p class="note">Type a new balance and press Tab or Enter to update it.</p>` : '<p class="note">Add your checking and savings.</p>'}
+   <div style="margin-top:16px">${mForm('accts', 'Add an account')}</div></div>
+   <div><h3>Monthly bills</h3>${bills.length ? `<ul class="agenda">${bills.sort((a, b) => num(a.due) - num(b.due)).map(b => `<li><div><b>${esc(str(b.name))}</b><span>${mv(num(b.amt))} a month${b.due ? ' · due the ' + num(b.due) + ordn(num(b.due)) : ''}</span></div>${mActs('bills', b.id)}</li>`).join('')}</ul>` : '<p class="note">Rent, car, insurance, phone, subscriptions, your business tools. Leave card minimums out: Debts counts those.</p>'}
+   <div style="margin-top:16px">${mForm('bills', 'Add a bill')}</div></div></div>
+  <h3 style="margin-top:28px">When a commission check lands</h3><p class="note" style="margin-top:0">Pick your split once, then follow it every time. ${rec && owedNow > 0 ? `Once you're out of the draw, one ${mv(avg)} closing puts ${mv(perLoan)} on your check before taxes. Here's how it splits:` : `Example: one ${mv(avg)} closing is ${mv(perLoan)} before taxes. Here's how it splits:`}</p>
+  <div class="fills splits">${[['save', 'Savings'], ['debt', 'Extra on debt'], ['goals', 'Goals'], ['spend', 'Spend']].map(([k, l]) => `<label>${l} %<input data-msplit="${k}" type="number" min="0" max="100" value="${num(split[k])}"><small>${mv(perLoan * num(split[k]) / 100)}</small></label>`).join('')}</div>${splitT !== 100 ? `<p class="note warnn">Your split adds to ${splitT}%. Make it 100.</p>` : ''}
+  </div></div>
+
+  <div class="band money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Debts<span class="acc">what you owe and the fastest way out</span></h2>
+  <div class="grid kpis"><div class="card"><div class="kl">Total debt</div><div class="big"><span class="mv">${usd(debtT)}</span></div><span>${debts.length} ${debts.length === 1 ? 'account' : 'accounts'}</span></div>
+   <div class="card"><div class="kl">Minimums a month</div><div class="big"><span class="mv">${usd(mins)}</span></div><span>${drawMo ? (mins / drawMo * 100).toFixed(0) + '% of your monthly draw' : ''}</span></div>
+   <div class="card"><div class="kl">Card utilization</div><div class="big">${util != null ? util.toFixed(0) + '%' : '–'}</div>${util != null ? meter(util, util > 30 ? 'hot' : util > 10 ? 'warm' : '') : '<span>add card limits</span>'}</div>
+   <div class="card"><div class="kl">Debt-free</div><div class="big sm">${po ? (po.stuck ? 'Never' : monthsFrom(po.mo)) : '–'}</div><span>${po ? (po.stuck ? 'minimums don\'t cover the interest: add extra' : po.mo + ' months · ' + mv(po.interest) + ' interest') : 'add debts'}</span></div></div>
+  <div class="cols"><div>${debts.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Debt</th><th>Balance</th><th>APR</th><th>Min</th><th>Use</th><th></th></tr></thead><tbody>${debts.sort((a, b) => num(b.apr) - num(a.apr)).map(d => { const u = num(d.limit) ? num(d.bal) / num(d.limit) * 100 : null; return `<tr><td>${esc(str(d.name))}<small class="dsub">${cap(str(d.type || 'other'))}${d.due ? ' · due the ' + num(d.due) + ordn(num(d.due)) : ''}</small></td><td>${mv(num(d.bal))}</td><td>${num(d.apr) ? num(d.apr) + '%' : '–'}</td><td>${mv(num(d.min))}</td><td>${u != null ? u.toFixed(0) + '%' : '–'}</td><td>${mActs('debts', d.id)}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="note">Add cards, car, student loans, anything with a balance.</p>'}
+   <h3 style="margin-top:22px">Payoff plan</h3><div class="fills mset"><label>Extra a month<input data-mcfg="extra" inputmode="decimal" value="${esc(String(c.extra))}" placeholder="200"></label><label>Method<select data-mcfg="method"><option value="avalanche"${c.method !== 'snowball' ? ' selected' : ''}>Avalanche: highest APR first</option><option value="snowball"${c.method === 'snowball' ? ' selected' : ''}>Snowball: smallest balance first</option></select></label></div>
+   ${po && po.order.length ? `<ol class="rl num">${po.order.map(([n, mo]) => `<li><span><b>${esc(n)}</b> paid off by ${monthsFrom(mo)}</span></li>`).join('')}</ol>` : ''}
+   <p class="note">Avalanche saves the most interest. Snowball gives quicker wins. Either way, when one is paid off its minimum rolls into the next.</p></div>
+   <div>${mForm('debts', 'Add a debt')}</div></div>
+  </div></div>
+
+  <div class="band alt money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Credit<span class="acc">your scores and how to raise them</span></h2>
+  <div class="cols"><div><h3>Scores</h3>${scores.length ? `<ul class="agenda">${scores.slice(0, 9).map(s => `<li><div><b>${num(s.score)} · ${esc(str(s.who))}</b><span>${s.date ? fmt(parseD(s.date)) + ' ' + parseD(s.date).getFullYear() : ''}</span></div>${mActs('scores', s.id)}</li>`).join('')}</ul>` : '<p class="note">Log a score whenever you check. With all three bureaus it shows your middle score, the one a mortgage uses.</p>'}
+   <div style="margin-top:16px">${mForm('scores', 'Log a score')}</div>
+   <h3 style="margin-top:26px">What a FICO score weighs</h3>${(MD.factors || []).map(([l, w]) => `<div class="fb"><span>${esc(l)}</span><div class="fbar"><i class="${w >= 30 ? 'g' : ''}" style="width:${w * 2.4}%"></i><em>${w}%</em></div></div>`).join('')}</div>
+   <div><h3>Your fastest wins</h3>${cards.length ? `<ul class="rl">${cards.map(d => { const b = num(d.bal), l = num(d.limit), t30 = Math.max(0, b - l * .3), t10 = Math.max(0, b - l * .1); return `<li><b>${esc(str(d.name))}:</b> ${(b / l * 100).toFixed(0)}% used. ${t10 > 0 ? (t30 > 0 ? `Pay ${mv(t30)} to get under 30% and ${mv(t10)} to get under 10%, before the statement date.` : `Pay ${mv(t10)} before the statement date to get under 10%.`) : 'Under 10%. Leave it.'}</li>`; }).join('')}</ul>` : '<p class="note">Add your cards with limits under Debts and this shows exactly what to pay down on each one.</p>'}
+   <h3 style="margin-top:22px">Ways to raise it</h3><ul class="chk">${(MD.moves || []).map(([t, d], i) => `<li class="${m.done['mv' + i] ? 'ok' : ''}"><button class="mini" type="button" role="checkbox" aria-checked="${!!m.done['mv' + i]}" data-mdone="mv${i}" aria-label="Done: ${esc(t)}">${m.done['mv' + i] ? '✓' : ''}</button><span><b>${esc(t)}.</b> ${esc(d)}</span></li>`).join('')}</ul></div></div>
+  </div></div>
+
+  <div class="band money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Tradelines<span class="acc">every account on your report</span></h2>
+  <div class="grid kpis"><div class="card"><div class="kl">Open</div><div class="big">${open.length}</div><span>${revOpen} revolving · ${open.length - revOpen} other</span></div>
+   <div class="card"><div class="kl">Average age</div><div class="big">${aaoa != null ? aaoa.toFixed(1) : '–'}</div><span>years${oldest != null ? ' · oldest ' + oldest.toFixed(1) : ''}</span></div>
+   <div class="card"><div class="kl">Seasoned 12+ months</div><div class="big">${seasoned}</div><span>${seasoned >= 3 && revOpen ? 'meets the common 3-tradeline bar' : 'aim for 3, with at least one card'}</span></div>
+   <div class="card"><div class="kl">Late payments</div><div class="big">${lates}</div><span>${au} authorized user ${au === 1 ? 'account' : 'accounts'}</span></div></div>
+  <div class="cols"><div>${lines.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Creditor</th><th>Type</th><th>Opened</th><th>Limit</th><th>Balance</th><th></th></tr></thead><tbody>${lines.map(l => `<tr><td>${esc(str(l.name))}<small class="dsub">${l.owner === 'authorized user' ? 'Authorized user' : 'Yours'} · ${cap(str(l.status || 'open'))}${num(l.lates) ? ' · ' + num(l.lates) + ' late' : ''}</small></td><td>${cap(str(l.type || ''))}</td><td>${esc(str(l.opened))}</td><td>${mv(num(l.limit))}</td><td>${mv(num(l.bal))}</td><td>${mActs('lines', l.id)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Add each account from your credit report: cards, car, student loans, anything.</p>'}
+   <ul class="rl">${(MD.lineNotes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
+   <div>${mForm('lines', 'Add a tradeline')}</div></div>
+  </div></div>
+
+  <div class="band alt money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Goals<span class="acc">what the money is for</span></h2>
+  <div class="cols"><div>${goals.length ? `<div class="grid">${goals.map(g => { const t = num(g.target), s = num(g.saved), pct = t ? s / t * 100 : 0; let ml = null; if (g.by) { const n = new Date(), b = parseD(g.by); ml = Math.max(1, (b.getFullYear() - n.getFullYear()) * 12 + b.getMonth() - n.getMonth()); } return `<div class="card"><div class="kl">${g.by ? 'By ' + fmt(parseD(g.by)) + ' ' + parseD(g.by).getFullYear() : 'Goal'}</div><b style="margin-top:4px">${esc(str(g.name))}</b>${meter(pct, pct >= 100 ? 'done' : '')}<span>${mv(s)} of ${mv(t)} · ${pct.toFixed(0)}%${ml && t > s ? ' · ' + mv((t - s) / ml) + ' a month to hit it' : ''}</span><div style="margin-top:8px">${mActs('goals', g.id)}</div></div>`; }).join('')}</div>` : '<p class="note">Emergency fund, pay off a card, a tax cushion, your own house. Add a target and a date and it shows the monthly amount.</p>'}</div>
+   <div>${mForm('goals', 'Add a goal')}</div></div>
+  <p class="note">Private planning numbers for you only, not advice. For taxes or investments, ask a CPA or advisor.</p>
+  </div></div>`;
+};
+const ordn = n => (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th');
+function moneyChart() {
+  const host = document.getElementById('mchart'); if (!host) return;
+  const m = MN(), td = dkey(new Date());
+  const horizon = vals(m.deals).filter(d => d.status === 'pipeline' && d.date > td).map(d => d.date).sort().pop() || td;
+  const a = drawSim(m, td, false).pts, b = horizon > td ? drawSim(m, horizon, true).pts.filter(p => p[0] > td) : [];
+  if (!a.length) { host.innerHTML = '<p class="note">Your first draw shows here on payday.</p>'; return; }
+  const W = Math.max(300, host.clientWidth), H = W < 520 ? 220 : 280, P = {l: W < 520 ? 52 : 64, r: W < 520 ? 16 : 120, t: 16, b: 30};
+  const all = a.concat(b), t0 = parseD(all[0][0]).getTime(), t1 = Math.max(parseD(all[all.length - 1][0]).getTime(), parseD(td).getTime(), t0 + 864e5 * 28);
+  const ymax = Math.max(1, ...all.map(p => Math.max(p[1], p[2]))) * 1.12;
+  const X = t => P.l + (t - t0) / (t1 - t0) * (W - P.l - P.r), Y = v => H - P.b - v / ymax * (H - P.t - P.b);
+  const step = (pts, i, startT, startV) => { let d = `M${X(startT).toFixed(1)},${Y(startV).toFixed(1)}`; pts.forEach(p => { const x = X(parseD(p[0]).getTime()).toFixed(1); d += `H${x}V${Y(p[i]).toFixed(1)}`; }); return d; };
+  const la = a[a.length - 1], todayX = X(parseD(td).getTime());
+  const paths = [1, 2].map(i => `<path d="${step(a, i, t0, 0)}H${todayX.toFixed(1)}" class="ln s${i}"/>` + (b.length ? `<path d="${step(b, i, parseD(td).getTime(), la[i])}" class="ln s${i} dash"/>` : '')).join('');
+  const ticks = [0, .25, .5, .75, 1].map(f => ymax / 1.12 * f).map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="gl"/><text x="${P.l - 8}" y="${(Y(v) + 4).toFixed(1)}" class="ax" text-anchor="end">${v >= 1000 ? '$' + Math.round(v / 1000) + 'k' : '$' + Math.round(v)}</text>`).join('');
+  const months = []; const md = new Date(t0); md.setDate(1); md.setMonth(md.getMonth() + 1); while (md.getTime() <= t1) { months.push(md.getTime()); md.setMonth(md.getMonth() + (W < 520 ? 2 : 1)); }
+  const xt = months.map(t => `<text x="${X(t).toFixed(1)}" y="${H - 8}" class="ax" text-anchor="middle">${MONTHS[new Date(t).getMonth()]}</text>`).join('');
+  const end = (b.length ? b : a)[(b.length ? b : a).length - 1];
+  const lbl = W >= 520 ? [1, 2].map(i => { let y = Y(end[i]); const o = Y(end[3 - i]); if (Math.abs(y - o) < 16) y += (y < o ? -8 : 8); return `<text x="${W - P.r + 8}" y="${(y + 4).toFixed(1)}" class="el">${i === 1 ? 'Draws' : 'Commission'}</text>`; }).join('') : '';
+  host.innerHTML = `<div class="mleg"><span><i class="s1"></i>Draws paid to you</span><span><i class="s2"></i>Commission earned</span></div><div class="mwrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running totals of draws and commission">${ticks}${xt}<line x1="${todayX.toFixed(1)}" x2="${todayX.toFixed(1)}" y1="${P.t}" y2="${H - P.b}" class="tdl"/><text x="${(todayX + 4).toFixed(1)}" y="${P.t + 10}" class="ax">Today</text>${paths}${lbl}<line class="xh" y1="${P.t}" y2="${H - P.b}" x1="-10" x2="-10"/><rect x="${P.l}" y="${P.t}" width="${W - P.l - P.r}" height="${H - P.t - P.b}" fill="transparent" class="hit"/></svg><div class="mtip" hidden></div></div>`;
+  const svg = host.querySelector('svg'), tip = host.querySelector('.mtip'), xh = host.querySelector('.xh'), pts = a.concat(b);
+  const at = t => { let best = [pts[0][0], 0, 0]; pts.forEach(p => { if (parseD(p[0]).getTime() <= t) best = p; }); return best; };
+  const move = ev => { const r = svg.getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left; const t = t0 + (cx - P.l) / (W - P.l - P.r) * (t1 - t0); if (cx < P.l || cx > W - P.r) { tip.hidden = true; xh.setAttribute('x1', -10); xh.setAttribute('x2', -10); return; } const p = at(t); xh.setAttribute('x1', cx); xh.setAttribute('x2', cx); tip.hidden = false; tip.innerHTML = `<b>${fmt(new Date(t))}${parseD(p[0]) > parseD(td) ? ' (if pipeline closes)' : ''}</b><span><i class="s1"></i>Draws ${mv(p[1])}</span><span><i class="s2"></i>Commission ${mv(p[2])}</span>`; tip.style.left = Math.min(W - 190, Math.max(0, cx + 12)) + 'px'; tip.style.top = '18px'; };
+  svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, {passive: true}); svg.addEventListener('mouseleave', () => { tip.hidden = true; xh.setAttribute('x1', -10); xh.setAttribute('x2', -10); });
+}
+
 let current = 'today';
-function render() { const el = document.getElementById('v-' + current); if (!el) return; qid = 0; el.innerHTML = V[current](); }
+function render() { const el = document.getElementById('v-' + current); if (!el) return; qid = 0; el.innerHTML = V[current](); if (current === 'money') moneyChart(); }
 /* motion: sliding tab pill, staggered entrances, count-ups, scroll reveals */
 const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tabsEl = document.getElementById('tabs');
@@ -954,6 +1232,13 @@ window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); })
 
 /* interactions */
 document.addEventListener('click', e => {
+  const me = e.target.closest('[data-medit]'); if (me) { const [col, id] = me.dataset.medit.split(':'); mEdit = {col, id}; mArm = null; render(); const f = document.querySelector(`[data-madd="${col}"]`); if (f) { f.scrollIntoView({block: 'center'}); const i = f.querySelector('input,select'); if (i) i.focus({preventScroll: true}); } return; }
+  const mdl = e.target.closest('[data-mdel]'); if (mdl) { const k = mdl.dataset.mdel; if (mArm === k) { const [col, id] = k.split(':'); delete MN()[col][id]; mArm = null; if (mEdit && mEdit.id === id) mEdit = null; save(); } else { mArm = k; setTimeout(() => { if (mArm === k) { mArm = null; render(); } }, 4000); } render(); return; }
+  if (e.target.closest('[data-mx]')) { mEdit = null; render(); return; }
+  const mch = e.target.closest('[data-mchdel]'); if (mch) { const m = MN(); m.changes = m.changes.filter(c => c.from !== mch.dataset.mchdel); save(); render(); return; }
+  const msk = e.target.closest('[data-mskip]'); if (msk) { const m = MN(), k = msk.dataset.mskip; if (m.skip[k]) delete m.skip[k]; else m.skip[k] = 1; save(); render(); return; }
+  const mdn = e.target.closest('[data-mdone]'); if (mdn) { const m = MN(), k = mdn.dataset.mdone; if (m.done[k]) delete m.done[k]; else m.done[k] = 1; save(); render(); return; }
+  if (e.target.id === 'mexport') { offer('engine-money-backup-' + dkey(new Date()) + '.json', JSON.stringify(MN(), null, 1), e.target); return; }
   const dd = e.target.closest('[data-dd]'); if (dd) { dayOff = dd.dataset.dd === '0' ? 0 : dayOff + +dd.dataset.dd; chg = null; render(); animateIn(document.getElementById('v-today')); return; }
   const cg = e.target.closest('[data-chg]'); if (cg) { chg = {k: viewKey(), i: +cg.dataset.chg}; render(); const f = document.getElementById('chs'); if (f) f.focus(); return; }
   const sk = e.target.closest('[data-skip]'); if (sk) { setEdit(viewKey(), +sk.dataset.skip, {skip: 1}); return; }
@@ -985,10 +1270,18 @@ document.addEventListener('click', e => {
   if (e.target.id === 'useidea') { S.used[ttPick[0] + '|' + ttPick[1]] = 1; save(); pickIdea(); render(); return; }
 });
 document.addEventListener('submit', async e => {
+  if (e.target.dataset.madd) { e.preventDefault(); const col = e.target.dataset.madd, m = MN(), f = new FormData(e.target), o = {}; MF[col].forEach(([k, , t]) => { const v = String(f.get(k) || '').trim(); o[k] = t === 'money' || t === 'number' ? (v === '' ? '' : num(v)) : v; }); if (col === 'accts') o.t = dkey(new Date()); const id = mEdit && mEdit.col === col ? mEdit.id : newId(col.slice(0, 2)); m[col][id] = Object.assign({}, m[col][id] || {}, o); mEdit = null; save(); render(); return; }
+  if (e.target.dataset.mchange) { e.preventDefault(); const m = MN(), f = new FormData(e.target), from = String(f.get('from') || ''), amt = num(f.get('amt')); if (!from) return; m.changes = m.changes.filter(c => c.from !== from).concat([{from, amt}]); save(); render(); return; }
   if (e.target.id === 'evf') { e.preventDefault(); const f = new FormData(e.target); const o = {}; ['kind','title','date','start','end','where','who','notes'].forEach(k => { o[k] = String(f.get(k) || '').trim(); }); if (!o.title || !o.date) return; o.t = Date.now(); const id = editId || newId('e'); calSel = o.date; const d = parseD(o.date); calM = new Date(d.getFullYear(), d.getMonth(), 1); editId = null; await putItem('events', id, o); render(); }
   if (e.target.id === 'cvf') { e.preventDefault(); const f = new FormData(e.target); const o = {date: String(f.get('date')), count: Math.max(0, parseInt(f.get('count'), 10) || 0), zone: String(f.get('zone')), streets: String(f.get('streets') || '').trim(), talks: Math.max(0, parseInt(f.get('talks'), 10) || 0), notes: String(f.get('notes') || '').trim(), t: Date.now()}; cvZone = o.zone; await putItem('canvass', newId('c'), o); render(); }
 });
 document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.mcfg) { MN().cfg[t.dataset.mcfg] = t.value; save(); render(); return; }
+  if (t.id === 'mhide') { MN().cfg.hide = t.checked; save(); render(); return; }
+  if (t.dataset.mbal) { const a = MN().accts[t.dataset.mbal]; if (a) { a.bal = num(t.value); a.t = dkey(new Date()); save(); render(); } return; }
+  if (t.dataset.msplit) { MN().split[t.dataset.msplit] = num(t.value); save(); render(); return; }
+  if (t.id === 'mimport' && t.files && t.files[0]) { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (o && typeof o === 'object' && o.cfg) { S.money = o; MN(); save(); render(); } } catch (x) {} }; r.readAsText(t.files[0]); return; }
   if (e.target.id === 'wkt') { showWeekly = e.target.checked; render(); }
   if (e.target.id === 'onhand') { const n = Math.max(0, parseInt(e.target.value, 10) || 0); putCfg({hangers: n}).then(() => render()); }
 });
