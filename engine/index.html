@@ -227,8 +227,19 @@ tbody tr:hover{background:rgba(58,134,255,.06)}
 .idea .h{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:6px 0 10px;text-transform:none;color:#fff}
 .ilist{list-style:none;padding:0;margin:10px 0 0;columns:2 320px;column-gap:28px}
 .ilist li{break-inside:avoid;display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
-.ilist li.used span{color:var(--dim);text-decoration:line-through}
+.ilist li.used>span,.ilist li.used>.idd>summary>span{color:var(--dim);text-decoration:line-through}
 .ilist small{color:var(--dim)!important}
+.ilist.scripts{columns:1}
+.ilist.scripts>li{align-items:flex-start}
+.idd{flex:1;min-width:0}.idd summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.idd summary::-webkit-details-marker{display:none}
+.idd summary::after{content:"Script";flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--sky);border:1px solid var(--line2);border-radius:999px;padding:2px 10px}.idd[open] summary::after{content:"Close"}
+.scr{margin:12px 0 6px;padding:16px 18px;background:rgba(6,15,30,.55);border:1px solid var(--line);border-radius:14px;font-size:15px;line-height:1.55;color:#D5E2F7}
+.scr .lb{display:block;color:var(--sky);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 4px}.scr .lb:first-child{margin-top:0}
+.scr p{margin:0}.scr .hk{font-weight:800;font-size:18px;color:#fff;line-height:1.3}.scr .say{color:#fff;font-size:16px}
+.scr ol,.scr ul{margin:0;padding-left:20px}.scr li{padding:2px 0;border:0;display:list-item}
+.scr pre{white-space:pre-wrap;font-family:inherit;margin:0;color:#D5E2F7}.scr a{color:var(--sky)}
+.scr .how{background:rgba(58,134,255,.12);border-radius:10px;padding:8px 12px;margin-top:10px}
+.idea .scr{position:relative;margin-top:16px}
 .mini{width:26px;height:26px;flex:none;border:2px solid var(--line2);background:var(--field);padding:0;font-weight:800;color:#fff;border-radius:8px;transition:background .2s}
 .mini[aria-checked=true]{background:linear-gradient(135deg,var(--green),var(--mint));border-color:transparent}
 .friday input{height:48px;border:1px solid var(--line2);padding:0 14px;background:var(--field);font-size:16px;border-radius:11px;width:min(320px,100%);color:#fff}
@@ -686,28 +697,42 @@ V.talk = () => `<div class="band dark"><div class="wrap"><h2>Talking to stranger
 let ttSeries = 'All', ttPick = null;
 const allIdeas = () => Object.entries(T.ideas).flatMap(([s, arr]) => arr.map(x => [s, x]));
 function pickIdea() { const pool = allIdeas().filter(([s, x]) => (ttSeries === 'All' || s === ttSeries) && !S.used[s + '|' + x]); const p = pool.length ? pool : allIdeas(); const i = Math.floor(Math.random() * p.length); const h = T.hooks[Math.floor(Math.random() * T.hooks.length)]; const f = T.formats[Math.floor(Math.random() * T.formats.length)]; ttPick = [p[i][0], p[i][1], h, f[0]]; }
+const ttOpen = new Set();
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.idd')) { if (d.open) ttOpen.add(d.dataset.k); else ttOpen.delete(d.dataset.k); } }, true);
+const TT_FOOT = 'Derek Smith, Loan Officer · NMLS 2810853 · Baxter Mortgage NMLS 2752768 · Equal Housing Opportunity';
+function scriptHTML(t) {
+  const sc = (M.scripts || {})[t]; if (!sc) return '<p class="note">No script for this one yet.</p>';
+  const id = 'q' + (qid++), cap = sc.cap + '\n\n' + TT_FOOT + (sc.tags ? '\n' + sc.tags : '');
+  return `<div class="scr"><span class="lb">Hook, on screen in the first 2 seconds</span><p class="hk">${esc(sc.h)}</p>
+  ${sc.how ? `<p class="how"><b>Before you film:</b> ${esc(sc.how)}</p>` : ''}
+  ${sc.shots && sc.shots.length ? `<span class="lb">Shots</span><ol>${sc.shots.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+  <span class="lb">Say this</span><p class="say">${esc(sc.say)}</p>
+  <span class="lb">On-screen text</span><p>${sc.txt.split(' / ').map(esc).join('<br>')}</p>
+  <div class="qrow" style="margin-top:14px"><span class="lb" style="margin:0">Caption</span><button class="copy" type="button" data-copy="${id}">Copy</button></div><pre id="${id}">${esc(cap)}</pre>
+  ${sc.src && sc.src.length ? `<span class="lb">Sources</span><ul>${sc.src.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul>` : ''}</div>`;
+}
 V.tiktok = () => {
   if (!ttPick) pickIdea();
   const total = allIdeas().length, used = Object.keys(S.used).length;
   const list = allIdeas().filter(([s]) => ttSeries === 'All' || s === ttSeries);
   return `<div class="band"><div class="wrap"><h2>TikTok<span class="acc">1,000 followers, then go LIVE</span></h2>
-  <div class="idea"><div class="s">${esc(ttPick[0])} · ${esc(ttPick[3])}</div><div class="h">${esc(ttPick[1])}</div><div>Hook to try: <b>${esc(ttPick[2])}</b></div>
+  <div class="idea"><div class="s">${esc(ttPick[0])}</div><div class="h">${esc(ttPick[1])}</div>${scriptHTML(ttPick[1])}
   <div class="qrow"><button class="btn g sm" type="button" id="newidea">Give me another idea</button><button class="btn sm" type="button" id="useidea">Mark as filmed</button></div></div>
   <p class="note">${used} of ${total} ideas filmed. ${esc(T.fairhousing)}</p></div></div>
+  <div class="band"><div class="wrap"><h2>Idea library<span class="acc">${total} ideas by series</span></h2>
+  <div class="chips">${['All', ...Object.keys(T.ideas)].map(s => `<button class="chip" type="button" data-tts="${esc(s)}" aria-pressed="${s === ttSeries}">${esc(s)}</button>`).join('')}</div>
+  <p class="note">Tap any idea for its full script: the hook, the shots, the words to say, the on-screen text, a caption to copy, and sources.</p>
+  <ul class="ilist scripts">${list.map(([s, x]) => { const k = s + '|' + x, u = !!S.used[k]; return `<li class="${u ? 'used' : ''}"><button class="mini" role="checkbox" aria-checked="${u}" aria-label="Filmed: ${esc(x)}" data-used="${esc(k)}">${u ? '✓' : ''}</button><details class="idd" data-k="${esc(x)}"${ttOpen.has(x) ? ' open' : ''}><summary><span>${esc(x)}${ttSeries === 'All' ? ` <small style="color:var(--slate)">· ${esc(s)}</small>` : ''}</span></summary>${scriptHTML(x)}</details></li>`; }).join('')}</ul>
+  <p class="note">Every video: name and NMLS in the caption, no rate, payment, down payment amount or term unless Claude wrote the disclosure, never "free" or "guaranteed." The daily routine sends a script a day and 10 on Fridays.</p></div></div>
   <div class="band alt"><div class="wrap"><h2>Growth rules<span class="acc">what actually moves followers</span></h2>
   <div class="grid">${T.rules.map(r => `<div class="card"><b>${esc(r[0])}</b><span>${esc(r[1])}${r[2] ? ` <a href="${r[2]}">source</a>` : ''}</span></div>`).join('')}</div>
   <div class="cols"><div><h3>Profile setup</h3><ul class="rl">${T.profile.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
   <div><h3>When you hit 1,000: weekly LIVE</h3><ul class="rl">${T.live.map(l => `<li><b>${esc(l[0])}:</b> ${esc(l[1])}</li>`).join('')}</ul></div></div></div></div>
   <div class="band"><div class="wrap"><h2>Hook bank<span class="acc">${T.hooks.length} openers that stop the scroll</span></h2>
   <ol class="ilist">${T.hooks.map((h, i) => `<li><span>${esc(h)}</span></li>`).join('')}</ol></div></div>
-  <div class="band dark"><div class="wrap"><h2>Lists, rankings and tier lists<span class="acc">people save and argue, the algorithm notices</span></h2>
-  <ol class="rl num">${T.lists.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ol></div></div>
   <div class="band alt"><div class="wrap"><h2>Formats<span class="acc">mix them all week</span></h2>
   <div class="grid">${T.formats.map(f => `<div class="card"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div></div></div>
-  <div class="band"><div class="wrap"><h2>Idea library<span class="acc">${total} ideas by series</span></h2>
-  <div class="chips">${['All', ...Object.keys(T.ideas)].map(s => `<button class="chip" type="button" data-tts="${esc(s)}" aria-pressed="${s === ttSeries}">${esc(s)}</button>`).join('')}</div>
-  <ul class="ilist">${list.map(([s, x]) => { const k = s + '|' + x, u = !!S.used[k]; return `<li class="${u ? 'used' : ''}"><button class="mini" role="checkbox" aria-checked="${u}" aria-label="Filmed: ${esc(x)}" data-used="${esc(k)}">${u ? '✓' : ''}</button><span>${esc(x)}${ttSeries === 'All' ? ` <small style="color:var(--slate)">· ${esc(s)}</small>` : ''}</span></li>`; }).join('')}</ul>
-  <p class="note">Every video: name and NMLS in the caption, no rate, payment, down payment amount or term unless Claude wrote the disclosure, never "free" or "guaranteed." The daily routine sends a script a day and 10 on Fridays.</p></div></div>` + ttExtra();
+` + ttExtra();
 };
 let fname = '';
 V.agents = () => {
@@ -935,8 +960,6 @@ const ttExtra = () => (M.buzz ? `<div class="band alt"><div class="wrap"><h2>Mai
   <h3 style="margin-top:26px">Rules for fun videos</h3><ul class="rl">${M.buzz.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
   <div><h3>Where the news and lists come from</h3><p class="note" style="margin-top:0">The daily script names its sources and links them. Check these when you want your own.</p><div class="srcs">${M.buzz.sources.map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}<small>${esc(x[1].replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))}</small></a>`).join('')}</div></div></div></div></div>` : '') + `<div class="band dark"><div class="wrap"><h2>Your posting week<span class="acc">one series a day, so it never feels random</span></h2>
   <table class="stack"><thead><tr><th>Day</th><th>Series</th><th>How</th></tr></thead><tbody>${M.weekPlan.map(w => `<tr${DAYS[new Date().getDay()] === w[0] ? ' style="background:var(--cream)"' : ''}><td>${w[0]}</td><td>${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="band"><div class="wrap"><h2>More lists and tier lists<span class="acc">Maine-only, built to be saved and argued about</span></h2>
-  <ol class="rl num">${M.moreLists.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ol></div></div>
   <div class="band alt"><div class="wrap"><div class="cols"><div><h2>Captions that grow<span class="acc">pick one per video</span></h2><ul class="rl">${M.captionFormulas.map(c => `<li><b>${esc(c[0])}:</b> ${esc(c[1])}</li>`).join('')}</ul></div>
   <div><h2>Batch filming<span class="acc">5 videos in an hour</span></h2><ol class="rl num">${M.batch.map(b => `<li><span>${esc(b)}</span></li>`).join('')}</ol></div></div>
   <h3 style="margin-top:28px">Sunday check: what to look at</h3><div class="grid">${M.metrics.map(m => `<div class="card"><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div>`).join('')}</div></div></div>`;
