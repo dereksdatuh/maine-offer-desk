@@ -479,6 +479,13 @@ V.borrowers = () => `<div class="band"><div class="wrap"><h2>First-Time Homebuye
   <table><thead><tr><th>Time</th><th>Segment</th><th>Who</th></tr></thead><tbody>${P.forum.map(s => `<tr><td class="nw">${s[0]}</td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join('')}</tbody></table>
   <h3 style="margin-top:24px">12 weeks of topics</h3><ol class="rl num">${P.forumTopics.map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol>
   <p class="note">Announce the recording, then cut 5 clips a week for TikTok and Reels. Zoom registration asks permission to email. Split costs fairly with ${esc(P.cohost.split(' ')[0])}, boss signs off, ${esc(P.cohost.split(' ')[0])} checks his brokerage's rules.</p></div></div>
+  <div class="band alt" id="pastclients"><div class="wrap"><h2>Past clients<span class="acc">keep Jake's pipeline warm</span></h2>
+  <p class="lede">${esc(M.pastClients.goal)}</p>
+  <div class="quote" style="margin-top:18px"><b>When:</b> ${esc(M.pastClients.when)}</div>
+  <div class="fills" style="max-width:420px"><label>Client's first name<input data-fill="pc" id="fill-pc" value="${esc(FILL.pc || '')}" placeholder="First name"></label></div>
+  <div class="cols">${M.pastClients.call.map(c => `<div>${quote(c[1].replace(/\[Name\]/g, (FILL.pc || '').trim() || '[Name]'), c[0])}</div>`).join('')}</div>
+  <div class="cols"><div>${quote(M.pastClients.voicemail.replace(/\[Name\]/g, (FILL.pc || '').trim() || '[Name]'), 'Voicemail')}</div><div>${quote(M.pastClients.followText.replace(/\[Name\]/g, (FILL.pc || '').trim() || '[Name]'), 'Text after the voicemail (only if they text with you)')}</div></div>
+  <h3 style="margin-top:26px">Before you dial</h3><ol class="rl num">${M.pastClients.rules.map(r => `<li><span>${esc(r)}</span></li>`).join('')}</ol></div></div>
   <div class="band"><div class="wrap"><h2>More ways to reach buyers<span class="acc">without realtors in the middle</span></h2>
   <div class="cols"><div><h3>First-Time Buyer Club</h3><p>A no-cost, 12-month "get ready to buy" club: monthly session, private Facebook group, a readiness checklist. Members who aren't ready today are your 2027 and 2028 buyers, and they bring their agent to you.</p>
   <h3>Your sphere and past clients</h3><p>A January personal note to everyone you know, home-anniversary check-ins, one client event a year, a review ask every closing.</p></div>
@@ -648,7 +655,7 @@ V.canvass = () => {
 };
 
 /* ---------- Instagram DMs to agents ---------- */
-let dmCat = Object.keys(M.dms)[0]; const FILL = {name: '', town: '', street: ''};
+let dmCat = Object.keys(M.dms)[0]; const FILL = {name: '', town: '', street: '', pc: ''};
 function fill(t) { return t.replace(/\[Name\]/g, FILL.name.trim() || '[Name]').replace(/\[town\]/g, FILL.town.trim() || '[town]').replace(/\[street\]/g, FILL.street.trim() || '[street]'); }
 V.dms = () => `<div class="band"><div class="wrap"><h2>Agent coffee DMs<span class="acc">warm, a little funny, never salesy</span></h2>
   <p class="lede">Type the agent's name and it drops into every message. Copy, open Instagram, paste, tweak one detail so it sounds like you.</p>
