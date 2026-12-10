@@ -960,7 +960,7 @@ function MN() {
   S.money = S.money || {}; const m = S.money;
   m.cfg = Object.assign({draw: MD.draw || 1500, every: MD.every || 14, sched: 'semi', bps: MD.bps || 75, avg: MD.avg || 350000, type: 'recoverable', start: '', goal: '', net: '', extra: '', method: 'avalanche', hide: false}, m.cfg || {});
   ['deals', 'accts', 'bills', 'debts', 'scores', 'lines', 'goals', 'skip', 'done'].forEach(k => { m[k] = m[k] || {}; });
-  m.changes = m.changes || []; m.extraChecks = m.extraChecks || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
+  m.cfg.type = 'recoverable'; m.changes = m.changes || []; m.extraChecks = m.extraChecks || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
   return m;
 }
 const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[$,%\s]/g, '')); return isFinite(n) ? n : 0; };
@@ -1004,7 +1004,7 @@ function payByMonth(m, until, withPipe) {
   const per = {}; if (!rec) drawList(m, until).forEach(([k, a]) => { per[k] = a; });
   ev.forEach(e => { const r = mo[e.k.slice(0, 7)] = mo[e.k.slice(0, 7)] || {d: 0, c: 0, back: 0, over: 0}; r.d += e.d; r.c += e.c; });
   Object.keys(mo).sort().forEach(k => { const r = mo[k];
-    if (rec) { owed += r.d; r.back = Math.min(owed, r.c); r.over = r.c - r.back; owed -= r.back; }
+    if (rec) { owed += r.d; r.back = Math.min(owed, r.c); r.over = r.c - r.back; owed -= r.back; r.owed = owed; }
     else { r.back = Math.min(r.d, r.c); r.over = Math.max(0, r.c - r.d); } });
   return Object.entries(mo).sort((a, b) => a[0].localeCompare(b[0])).map(([k, r]) => Object.assign({k, pay: r.d + r.over}, r));
 }
@@ -1103,7 +1103,6 @@ V.money = () => {
     <label>First draw (any past payday)<input data-mcfg="start" type="date" value="${esc(c.start)}"></label>
     <label>Your bps per loan<input data-mcfg="bps" type="number" step="any" value="${esc(String(c.bps))}"></label>
     <label>Average loan<input data-mcfg="avg" inputmode="decimal" value="${esc(String(c.avg))}"></label>
-    <label>Draw type<select data-mcfg="type"><option value="recoverable"${rec ? ' selected' : ''}>Recoverable</option><option value="nonrec"${rec ? '' : ' selected'}>Non-recoverable</option></select></label>
     <label>Take-home per check<input data-mcfg="net" inputmode="decimal" value="${esc(String(c.net))}" placeholder="after taxes"></label>
     <label>Income goal a year<input data-mcfg="goal" inputmode="decimal" value="${esc(String(c.goal))}" placeholder="100,000"></label>
    </div>
@@ -1113,15 +1112,16 @@ V.money = () => {
    <div><h3>The math</h3><ul class="rl mathl">
     <li><b>Your draw:</b> ${mv(num(c.draw))} ${schedTxt(m)} is ${mv(drawMo)} a month and ${mv(num(c.draw) * perYear)} a year.</li>
     <li><b>Each loan:</b> ${num(c.bps)} bps is ${mv(100000 * rate)} per $100,000. A ${mv(avg)} loan pays ${mv(perLoan)}.</li>
-    <li><b>To cover the draw:</b> ${mv(drawMo / rate)} closed a month, about ${(drawMo / perLoan).toFixed(1)} loans a month at your average.</li>
+    <li><b>Running total:</b> ${c.start ? `since ${fmt(parseD(c.start))} ${parseD(c.start).getFullYear()} you've drawn ${mv(now.cd)} and earned ${mv(now.cc)} in commission. ${owedNow > 0 ? `You're ${mv(owedNow)} short of the total, so your pay is just the draw until that's covered.` : `You're past the total.`}` : 'set your first draw date to start the count.'}</li>
+    <li><b>To keep the total from growing:</b> ${mv(drawMo / rate)} closed a month, about ${(drawMo / perLoan).toFixed(1)} loans a month at your average. That only keeps pace with new draws${owedNow > 0 ? `. It doesn't touch the ${mv(owedNow)} already built up` : ''}.</li>
     ${rec && c.start ? `<li><b>To break out today:</b> ${owedNow > 0 ? `${mv(owedNow)} more commission, which is ${mv(owedNow / rate)} in loans or ${toBreakLoans} at your average.` : 'You\'re already out.'}</li>` : ''}
     ${pipe.length ? `<li><b>Your pipeline:</b> ${pipe.length} ${pipe.length === 1 ? 'deal' : 'deals'} worth ${mv(pipeC)} in commission${rec && c.start ? (fut.brk && fut.brk > td ? `. If they close on time you break out around ${fmt(parseD(fut.brk))}.` : fut.owed > 0 ? `. Even if they all close you'd still owe ${mv(fut.owed)} back.` : '.') : '.'}</li>` : ''}
-    ${num(c.goal) ? `<li><b>Your goal:</b> ${mv(num(c.goal))} a year takes ${mv(num(c.goal) / rate)} in loans, about ${(num(c.goal) / 12 / perLoan).toFixed(1)} loans a month.</li>` : ''}
+    ${num(c.goal) ? `<li><b>Your goal:</b> to be paid ${mv(num(c.goal))} over the next 12 months you need ${mv(num(c.goal) + owedNow)} in commission${owedNow > 0 ? ` (the goal plus the ${mv(owedNow)} draw you still owe back)` : ''}. That's ${mv((num(c.goal) + owedNow) / rate)} in loans, about ${((num(c.goal) + owedNow) / 12 / perLoan).toFixed(1)} loans a month.</li>` : ''}
     ${rec && c.start ? `<li><b>Paid to you over the draw so far:</b> ${mv(now.paid)}.</li>` : ''}
    </ul>
    ${M.money ? `<div class="mnotes">${M.money.drawNotes.map(n => `<p><b>${esc(n[0])}.</b> ${esc(n[1])}</p>`).join('')}</div>` : ''}</div>
   </div>
-  ${c.start ? (() => { const hz = parseD(horizon > td ? horizon : td), eom = dkey(new Date(hz.getFullYear(), hz.getMonth() + 1, 0)), rows = payByMonth(m, eom, true), cur = td.slice(0, 7), past = rows.filter(r => r.k < cur), avgPay = past.length ? past.reduce((a, r) => a + r.pay, 0) / past.length : 0; const mname = k => MONTHS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4); return `<h3 style="margin-top:28px">Your pay by month</h3><p class="note" style="margin-top:0">${rec ? 'Your draw is an advance on your commission. Each month the commission goes against the draw first, including any draw you still owe back. You only get paid more than the draw when commission is bigger than all of it.' : 'The draw is yours to keep. In a month where commission beats the draw, you get the difference.'} Before taxes.${past.length ? ` Average of your past months: <b>${mv(avgPay)}</b> a month.` : ''}</p><div class="scroll"><table class="stack paytbl"><thead><tr><th>Month</th><th>Draws</th><th>Commission</th>${rec ? '<th>Paid back to draw</th>' : ''}<th>Over the draw</th><th>Your pay</th></tr></thead><tbody>${rows.slice(-12).reverse().map(r => `<tr class="${r.k > cur ? 'fut' : r.k === cur ? 'curm' : ''}"><td>${mname(r.k)}${r.k > cur ? '<small class="dsub">if pipeline closes</small>' : r.k === cur ? '<small class="dsub">this month</small>' : ''}</td><td>${mv(r.d)}</td><td>${mv(r.c)}</td>${rec ? `<td>${mv(r.back)}</td>` : ''}<td>${mv(r.over)}</td><td><b>${mv(r.pay)}</b></td></tr>`).join('')}</tbody></table></div>`; })() : ''}
+  ${c.start ? (() => { const hz = parseD(horizon > td ? horizon : td), eom = dkey(new Date(hz.getFullYear(), hz.getMonth() + 1, 0)), rows = payByMonth(m, eom, true), cur = td.slice(0, 7), past = rows.filter(r => r.k < cur), avgPay = past.length ? past.reduce((a, r) => a + r.pay, 0) / past.length : 0; const mname = k => MONTHS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4); return `<h3 style="margin-top:28px">Your pay by month</h3><p class="note" style="margin-top:0">${rec ? 'Every draw check adds to one running total. Commission pays down that whole total first, not just the month it closes in. Until your commission catches up to everything you have drawn, your pay is just the draw. Only commission past the total is paid on top.' : 'The draw is yours to keep. In a month where commission beats the draw, you get the difference.'} Before taxes.${past.length ? ` Average of your past months: <b>${mv(avgPay)}</b> a month.` : ''}</p><div class="scroll"><table class="stack paytbl"><thead><tr><th>Month</th><th>Draws</th><th>Commission</th>${rec ? '<th>Goes to draw total</th><th>Draw total still owed</th>' : ''}<th>Over the total</th><th>Your pay</th></tr></thead><tbody>${rows.slice(-12).reverse().map(r => `<tr class="${r.k > cur ? 'fut' : r.k === cur ? 'curm' : ''}"><td>${mname(r.k)}${r.k > cur ? '<small class="dsub">if pipeline closes</small>' : r.k === cur ? '<small class="dsub">this month</small>' : ''}</td><td>${mv(r.d)}</td><td>${mv(r.c)}</td>${rec ? `<td>${mv(r.back)}</td><td>${mv(r.owed || 0)}</td>` : ''}<td>${mv(r.over)}</td><td><b>${mv(r.pay)}</b></td></tr>`).join('')}</tbody></table></div>`; })() : ''}
   ${c.start ? `<h3 style="margin-top:28px">Draws vs commission</h3><p class="note" style="margin-top:0">Running totals since your first draw. Dashed is your pipeline, if it closes on time.</p><div id="mchart" class="mchart"></div>` : ''}
   </div></div>
 
