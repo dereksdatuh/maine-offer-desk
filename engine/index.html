@@ -960,7 +960,7 @@ function MN() {
   S.money = S.money || {}; const m = S.money;
   m.cfg = Object.assign({draw: MD.draw || 1500, every: MD.every || 14, sched: 'semi', bps: MD.bps || 75, avg: MD.avg || 350000, type: 'recoverable', start: '', goal: '', net: '', extra: '', method: 'avalanche', hide: false}, m.cfg || {});
   ['deals', 'accts', 'bills', 'debts', 'scores', 'lines', 'goals', 'skip', 'done'].forEach(k => { m[k] = m[k] || {}; });
-  m.cfg.type = 'recoverable'; m.changes = m.changes || []; m.extraChecks = m.extraChecks || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
+  m.cfg.type = 'recoverable'; if (!m.cfg.start && /^\d{4}-\d{2}-\d{2}$/.test(str(m.cfg.balDate))) m.cfg.start = m.cfg.balDate; m.changes = m.changes || []; m.extraChecks = m.extraChecks || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
   return m;
 }
 const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[$,%\s]/g, '')); return isFinite(n) ? n : 0; };
@@ -981,11 +981,13 @@ function payDates(m, until) {
 const schedTxt = m => semi(m) ? 'on the 15th and 30th' : 'every 2 weeks';
 function drawList(m, until) { return payDates(m, until).map(k => [k, m.skip[k] ? 0 : drawAmt(m, k), !!m.skip[k]]).concat((m.extraChecks || []).filter(x => x.date && x.date <= until).map(x => [x.date, num(x.amt), false, x.id || x.date])).sort((a, b) => a[0].localeCompare(b[0])); }
 function nextDraw(m, td) { if (!m.cfg.start) return null; const far = new Date(); far.setDate(far.getDate() + 45); return payDates(m, dkey(far)).find(k => k > td) || null; }
+function anchor(m) { const c = m.cfg; return /^\d{4}-\d{2}-\d{2}$/.test(str(c.balDate)) && String(c.balAmt == null ? '' : c.balAmt).trim() !== '' ? {k: c.balDate, b: num(c.balAmt)} : null; }
 function drawSim(m, until, withPipe) {
-  const ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
+  const A = anchor(m); let ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
   vals(m.deals).forEach(x => { if (!x.date || x.date > until) return; if (earnedD(x) || (withPipe && x.status === 'pipeline')) ev.push({k: x.date, d: 0, c: comm(m, x), pipe: x.status === 'pipeline'}); });
+  if (A) ev = ev.filter(e => e.k > A.k);
   ev.sort((a, b) => a.k.localeCompare(b.k) || b.d - a.d);
-  let cd = 0, cc = 0, owed = 0, paid = 0, brk = null; const pts = [], mon = {};
+  let cd = A ? A.b : 0, cc = 0, owed = A ? A.b : 0, paid = 0, brk = null; const pts = A ? [[A.k < until ? A.k : until, A.b, 0]] : [], mon = {};
   ev.forEach(e => {
     cd += e.d; cc += e.c;
     const r = mon[e.k.slice(0, 7)] = mon[e.k.slice(0, 7)] || {d: 0, c: 0}; r.d += e.d; r.c += e.c;
@@ -997,10 +999,11 @@ function drawSim(m, until, withPipe) {
   return {cd, cc, owed, paid, brk, pts};
 }
 function payByMonth(m, until, withPipe) {
-  const ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
+  const A = anchor(m); let ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
   vals(m.deals).forEach(x => { if (!x.date || x.date > until) return; if (earnedD(x) || (withPipe && x.status === 'pipeline')) ev.push({k: x.date, d: 0, c: comm(m, x)}); });
+  if (A) ev = ev.filter(e => e.k > A.k);
   ev.sort((a, b) => a.k.localeCompare(b.k) || b.d - a.d);
-  const rec = m.cfg.type === 'recoverable', mo = {}; let owed = 0;
+  const rec = m.cfg.type === 'recoverable', mo = {}; let owed = A ? A.b : 0;
   const per = {}; if (!rec) drawList(m, until).forEach(([k, a]) => { per[k] = a; });
   ev.forEach(e => { const r = mo[e.k.slice(0, 7)] = mo[e.k.slice(0, 7)] || {d: 0, c: 0, back: 0, over: 0}; r.d += e.d; r.c += e.c; });
   Object.keys(mo).sort().forEach(k => { const r = mo[k];
@@ -1074,7 +1077,8 @@ V.money = () => {
   const goals = vals(m.goals);
   const owedNow = rec ? now.owed : 0, toBreakLoans = perLoan ? Math.ceil(owedNow / perLoan) : 0;
   const nowD = new Date(), outBy = /^\d{4}-\d{2}-\d{2}$/.test(str(c.outBy)) ? c.outBy : dkey(new Date(nowD.getFullYear(), nowD.getMonth() + 7, 0));
-  const futDraws = c.start ? drawList(m, outBy).filter(([k]) => k > td).reduce((a, r) => a + r[1], 0) : 0;
+  const A = anchor(m), fromK = A && A.k > td ? A.k : td;
+  const futDraws = c.start ? drawList(m, outBy).filter(([k]) => k > fromK).reduce((a, r) => a + r[1], 0) : 0;
   const outLoans = perLoan ? Math.ceil((owedNow + futDraws) / perLoan) : 0, outMonths = Math.max(1, (parseD(outBy) - parseD(td)) / 2629800000);
   const fmtY = k => fmt(parseD(k)) + ', ' + parseD(k).getFullYear();
   const pace = [1, 2, 3, 4, 5].map(L => { const net = L * perLoan - drawMo; if (net <= 0) return {L, net}; const loans = Math.max(1, Math.ceil(L * owedNow / net - 1e-9)), mo = Math.max(1, Math.ceil(loans / L)), d = new Date(nowD.getFullYear(), nowD.getMonth() + mo, 1); return {L, net, mo, when: MONTHS[d.getMonth()] + ' ' + d.getFullYear(), loans}; });
@@ -1097,12 +1101,14 @@ V.money = () => {
    <div class="card"><div class="kl">Net worth (simple)</div><div class="big"><span class="mv">${usd(assets - debtT)}</span></div><span>accounts minus debts</span></div>
    <div class="card"><div class="kl">Credit</div><div class="big">${mid != null ? mid : '–'}</div><span>${tri.length === 3 ? 'middle of 3 bureaus' : scores[0] ? 'latest: ' + esc(scores[0].who) : 'add a score below'}</span></div>
   </div>
-  <div class="smart mstat"><div class="smart-i" aria-hidden="true"></div><div>${status}${c.start && rec ? `<div class="breakbar">${meter(pctOut)}<small>${mv(now.cc)} earned of ${mv(now.cd)} drawn</small></div>` : ''}</div></div>
+  <div class="smart mstat"><div class="smart-i" aria-hidden="true"></div><div>${status}${c.start && rec ? `<div class="breakbar">${meter(pctOut)}<small>${A ? `${mv(now.cc)} earned toward ${mv(now.cd)} (statement balance plus draws since)` : `${mv(now.cc)} earned of ${mv(now.cd)} drawn`}</small></div>` : ''}</div></div>
   </div></div>
 
   <div class="band alt money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>The draw<span class="acc">and what it takes to break out</span></h2>
   <div class="cols">
    <div><h3>Your setup</h3><div class="fills mset">
+    <label>Balance forward on your statement<input data-mcfg="balAmt" inputmode="decimal" value="${esc(String(c.balAmt || ''))}" placeholder="from your boss"></label>
+    <label>Statement goes through<input data-mcfg="balDate" type="date" value="${esc(str(c.balDate))}"></label>
     <label>Draw per check<input data-mcfg="draw" inputmode="decimal" value="${esc(String(c.draw))}"></label>
     <label>Paid<select data-mcfg="sched"><option value="semi"${semi(m) ? ' selected' : ''}>15th and 30th</option><option value="biweekly"${semi(m) ? '' : ' selected'}>Every 2 weeks</option></select></label>
     <label>First draw (any past payday)<input data-mcfg="start" type="date" value="${esc(c.start)}"></label>
@@ -1112,13 +1118,14 @@ V.money = () => {
     <label>Break out by<input data-mcfg="outBy" type="date" value="${esc(outBy)}"></label>
     <label>Income goal a year<input data-mcfg="goal" inputmode="decimal" value="${esc(String(c.goal))}" placeholder="100,000"></label>
    </div>
+   <p class="note">New commission statement? Put its last line (Balance Forward) and the last date it covers above. The app trusts the statement for everything up to that date, then adds new draws and takes off new closings after it.</p>
    <form class="inline" data-mchange="1"><span>Draw changes on</span><input name="from" type="date" required><span>to</span><input name="amt" inputmode="decimal" placeholder="1,500" required><button class="btn sm" type="submit">Save change</button></form>
    ${m.changes.length ? `<ul class="rl">${m.changes.slice().sort((a, b) => a.from.localeCompare(b.from)).map((ch, i) => `<li class="spread"><span>From ${fmt(parseD(ch.from))} ${parseD(ch.from).getFullYear()}: ${mv(num(ch.amt))} a check</span><button class="ghost" type="button" data-mchdel="${esc(ch.from)}">Remove</button></li>`).join('')}</ul>` : ''}
    </div>
    <div><h3>The math</h3><ul class="rl mathl">
     <li><b>Your draw:</b> ${mv(num(c.draw))} ${schedTxt(m)} is ${mv(drawMo)} a month and ${mv(num(c.draw) * perYear)} a year.</li>
     <li><b>Each loan:</b> ${num(c.bps)} bps is ${mv(100000 * rate)} per $100,000. A ${mv(avg)} loan pays ${mv(perLoan)}.</li>
-    <li><b>Running total:</b> ${c.start ? `since ${fmt(parseD(c.start))} ${parseD(c.start).getFullYear()} you've drawn ${mv(now.cd)} and earned ${mv(now.cc)} in commission. ${owedNow > 0 ? `You're ${mv(owedNow)} short of the total, so your pay is just the draw until that's covered.` : `You're past the total.`}` : 'set your first draw date to start the count.'}</li>
+    <li><b>Running total:</b> ${A ? `your statement for ${fmtY(A.k)} showed ${mv(A.b)} balance forward. Since then you've drawn ${mv(Math.max(0, now.cd - A.b))} and earned ${mv(now.cc)} in commission. ${owedNow > 0 ? `Your balance forward is ${mv(owedNow)}, so your pay is just the draw until that's covered.` : `You're past the balance.`}` : c.start ? `since ${fmt(parseD(c.start))} ${parseD(c.start).getFullYear()} you've drawn ${mv(now.cd)} and earned ${mv(now.cc)} in commission. ${owedNow > 0 ? `You're ${mv(owedNow)} short of the total, so your pay is just the draw until that's covered.` : `You're past the total.`}` : 'set your first draw date to start the count.'}</li>
     <li><b>To keep the total from growing:</b> ${mv(drawMo / rate)} closed a month, about ${(drawMo / perLoan).toFixed(1)} loans a month at your average. That only keeps pace with new draws${owedNow > 0 ? `. It doesn't touch the ${mv(owedNow)} already built up` : ''}.</li>
     ${rec && c.start ? `<li><b>To break out:</b> ${owedNow > 0 ? `${toBreakLoans} ${toBreakLoans === 1 ? "loan" : "loans"} only if they all closed today. Every month it takes adds ${mv(drawMo)} more, about ${(drawMo / perLoan).toFixed(1)} more loans. By ${fmtY(outBy)} it's ${outLoans} loans (${mv(owedNow)} owed now plus ${mv(futDraws)} in draws still coming).` : 'You\'re already out.'}</li>` : ''}
     ${pipe.length ? `<li><b>Your pipeline:</b> ${pipe.length} ${pipe.length === 1 ? 'deal' : 'deals'} worth ${mv(pipeC)} in commission${rec && c.start ? (fut.brk && fut.brk > td ? `. If they close on time you break out around ${fmt(parseD(fut.brk))}.` : fut.owed > 0 ? `. Even if they all close you'd still owe ${mv(fut.owed)} back.` : '.') : '.'}</li>` : ''}
@@ -1136,7 +1143,7 @@ V.money = () => {
   <div class="cols"><div>${deals.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Close</th><th>Deal</th><th>Loan</th><th>Status</th><th>You earn</th><th></th></tr></thead><tbody>${deals.map(d => `<tr class="st-${esc(d.status)}"><td>${d.date ? fmt(parseD(d.date)) : '–'}</td><td>${esc(str(d.label))}</td><td>${mv(num(d.amount))}</td><td><span class="ptag ${d.status === 'pipeline' ? 'mv' : 'me'}">${cap(str(d.status))}</span></td><td>${mv(comm(m, d))}</td><td>${mActs('deals', d.id)}</td></tr>`).join('')}</tbody></table></div>
    <p class="note">Pipeline ${mv(pipeC)} · Closed this year ${mv(ytdC)}. Nicknames only, no borrower names or loan details.</p>` : '<p class="note">No deals yet. Add your pipeline and closings; the draw math updates as you go.</p>'}</div>
    <div>${mForm('deals', 'Add a deal')}</div></div>
-  ${c.start ? `<h3 style="margin-top:28px">Draw checks</h3><div class="scroll"><table class="stack"><thead><tr><th>Payday</th><th>Draw</th><th></th></tr></thead><tbody>${drawRows.map(([k, a, sk, xid]) => `<tr><td>${fmt(parseD(k))} ${parseD(k).getFullYear()}${xid ? ' <span class="ptag">Extra check</span>' : ''}</td><td>${sk ? '<span class="ptag">Skipped</span>' : mv(a)}</td><td>${xid ? `<button class="linkbtn" type="button" data-mxdel="${esc(String(xid))}">Remove</button>` : `<button class="linkbtn" type="button" data-mskip="${k}">${sk ? 'Undo' : 'Didn\'t get it'}</button>`}</td></tr>`).join('')}</tbody></table></div><p class="note">The newest 8. Each new payday adds itself. Got a draw check on another day? Add it here and it counts toward what you've drawn.</p>
+  ${c.start ? `<h3 style="margin-top:28px">Draw checks</h3><div class="scroll"><table class="stack"><thead><tr><th>Payday</th><th>Draw</th><th></th></tr></thead><tbody>${drawRows.map(([k, a, sk, xid]) => `<tr><td>${fmt(parseD(k))} ${parseD(k).getFullYear()}${xid ? ' <span class="ptag">Extra check</span>' : ''}${A && k <= A.k ? ' <span class="ptag">In statement</span>' : ''}</td><td>${sk ? '<span class="ptag">Skipped</span>' : mv(a)}</td><td>${xid ? `<button class="linkbtn" type="button" data-mxdel="${esc(String(xid))}">Remove</button>` : A && k <= A.k ? '' : `<button class="linkbtn" type="button" data-mskip="${k}">${sk ? 'Undo' : 'Didn\'t get it'}</button>`}</td></tr>`).join('')}</tbody></table></div><p class="note">The newest 8. Each new payday adds itself. Got a draw check on another day? Add it here and it counts toward what you've drawn.</p>
   <form class="inline" data-mcheck="1"><span>Add a check on</span><input name="date" type="date" required><span>for</span><input name="amt" inputmode="decimal" placeholder="1,500" required><button class="btn sm" type="submit">Add check</button></form>` : ''}
   </div></div>
 
