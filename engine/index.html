@@ -960,7 +960,7 @@ function MN() {
   S.money = S.money || {}; const m = S.money;
   m.cfg = Object.assign({draw: MD.draw || 1500, every: MD.every || 14, sched: 'semi', bps: MD.bps || 75, avg: MD.avg || 350000, type: 'recoverable', start: '', goal: '', net: '', extra: '', method: 'avalanche', hide: false}, m.cfg || {});
   ['deals', 'accts', 'bills', 'debts', 'scores', 'lines', 'goals', 'skip', 'done'].forEach(k => { m[k] = m[k] || {}; });
-  m.changes = m.changes || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
+  m.changes = m.changes || []; m.extraChecks = m.extraChecks || []; m.split = Object.assign({save: 30, debt: 30, goals: 20, spend: 20}, m.split || {});
   return m;
 }
 const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[$,%\s]/g, '')); return isFinite(n) ? n : 0; };
@@ -979,19 +979,20 @@ function payDates(m, until) {
   return out;
 }
 const schedTxt = m => semi(m) ? 'on the 15th and 30th' : 'every 2 weeks';
-function drawList(m, until) { return payDates(m, until).map(k => [k, m.skip[k] ? 0 : drawAmt(m, k), !!m.skip[k]]); }
+function drawList(m, until) { return payDates(m, until).map(k => [k, m.skip[k] ? 0 : drawAmt(m, k), !!m.skip[k]]).concat((m.extraChecks || []).filter(x => x.date && x.date <= until).map(x => [x.date, num(x.amt), false, x.id || x.date])).sort((a, b) => a[0].localeCompare(b[0])); }
 function nextDraw(m, td) { if (!m.cfg.start) return null; const far = new Date(); far.setDate(far.getDate() + 45); return payDates(m, dkey(far)).find(k => k > td) || null; }
 function drawSim(m, until, withPipe) {
   const ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
   vals(m.deals).forEach(x => { if (!x.date || x.date > until) return; if (earnedD(x) || (withPipe && x.status === 'pipeline')) ev.push({k: x.date, d: 0, c: comm(m, x), pipe: x.status === 'pipeline'}); });
   ev.sort((a, b) => a.k.localeCompare(b.k) || b.d - a.d);
-  let cd = 0, cc = 0, owed = 0, paid = 0, brk = null; const pts = [];
+  let cd = 0, cc = 0, owed = 0, paid = 0, brk = null; const pts = [], mon = {};
   ev.forEach(e => {
     cd += e.d; cc += e.c;
-    if (m.cfg.type === 'recoverable') { owed += e.d; if (e.c) { paid += Math.max(0, e.c - owed); owed = Math.max(0, owed - e.c); } }
+    const r = mon[e.k.slice(0, 7)] = mon[e.k.slice(0, 7)] || {d: 0, c: 0}; r.d += e.d; r.c += e.c;
     if (!brk && cd > 0 && cc >= cd && e.c) brk = e.k;
     pts.push([e.k, cd, cc]);
   });
+  if (m.cfg.type === 'recoverable') Object.keys(mon).sort().forEach(k => { const r = mon[k]; owed += r.d; const back = Math.min(owed, r.c); owed -= back; paid += r.c - back; });
   if (m.cfg.type !== 'recoverable') { const per = {}; drawList(m, until).forEach(([k, a]) => { per[k] = {d: a, c: 0}; }); const keys = Object.keys(per).sort(); vals(m.deals).forEach(x => { if (!x.date || x.date > until || !(earnedD(x) || (withPipe && x.status === 'pipeline'))) return; let pk = keys.filter(k => k <= x.date).pop(); if (pk) per[pk].c += comm(m, x); }); paid = Object.values(per).reduce((a, p) => a + Math.max(0, p.c - p.d), 0); owed = 0; }
   return {cd, cc, owed, paid, brk, pts};
 }
@@ -1001,14 +1002,10 @@ function payByMonth(m, until, withPipe) {
   ev.sort((a, b) => a.k.localeCompare(b.k) || b.d - a.d);
   const rec = m.cfg.type === 'recoverable', mo = {}; let owed = 0;
   const per = {}; if (!rec) drawList(m, until).forEach(([k, a]) => { per[k] = a; });
-  ev.forEach(e => {
-    const r = mo[e.k.slice(0, 7)] = mo[e.k.slice(0, 7)] || {d: 0, c: 0, back: 0, over: 0};
-    r.d += e.d;
-    if (!e.c) { if (rec) owed += e.d; return; }
-    r.c += e.c;
-    if (rec) { const back = Math.min(owed, e.c); r.back += back; r.over += e.c - back; owed -= back; }
-    else { r.over += e.c; }
-  });
+  ev.forEach(e => { const r = mo[e.k.slice(0, 7)] = mo[e.k.slice(0, 7)] || {d: 0, c: 0, back: 0, over: 0}; r.d += e.d; r.c += e.c; });
+  Object.keys(mo).sort().forEach(k => { const r = mo[k];
+    if (rec) { owed += r.d; r.back = Math.min(owed, r.c); r.over = r.c - r.back; owed -= r.back; }
+    else { r.back = Math.min(r.d, r.c); r.over = Math.max(0, r.c - r.d); } });
   return Object.entries(mo).sort((a, b) => a[0].localeCompare(b[0])).map(([k, r]) => Object.assign({k, pay: r.d + r.over}, r));
 }
 function payoff(m) {
@@ -1077,6 +1074,7 @@ V.money = () => {
   const goals = vals(m.goals);
   const owedNow = rec ? now.owed : 0, toBreakLoans = perLoan ? Math.ceil(owedNow / perLoan) : 0;
   const drawRows = drawList(m, td).reverse().slice(0, 8);
+  const xtra = Math.max(0, perLoan * 3 - drawMo - (rec ? owedNow : 0));
   const split = m.split, splitT = num(split.save) + num(split.debt) + num(split.goals) + num(split.spend);
   const status = !c.start ? `<b>Set your first draw date below</b><span>Any past payday works. The app adds ${mv(num(c.draw))} ${schedTxt(m)} on its own.</span>`
     : rec ? (owedNow > 0 ? `<b>${mv(owedNow)} to break out of the draw</b><span>That's ${mv(owedNow / rate)} in closed loans, about ${toBreakLoans} ${toBreakLoans === 1 ? 'loan' : 'loans'} at ${mv(avg)}. ${fut.brk && fut.brk > td ? `With your pipeline you break out around <b>${fmt(parseD(fut.brk))}</b>.` : pipe.length ? `If your pipeline closes on time you'd still owe ${mv(fut.owed)} back by ${fmt(parseD(horizon))}.` : 'Add your pipeline to see when you break out.'}</span>`
@@ -1123,7 +1121,7 @@ V.money = () => {
    </ul>
    ${M.money ? `<div class="mnotes">${M.money.drawNotes.map(n => `<p><b>${esc(n[0])}.</b> ${esc(n[1])}</p>`).join('')}</div>` : ''}</div>
   </div>
-  ${c.start ? (() => { const hz = parseD(horizon > td ? horizon : td), eom = dkey(new Date(hz.getFullYear(), hz.getMonth() + 1, 0)), rows = payByMonth(m, eom, true), cur = td.slice(0, 7), past = rows.filter(r => r.k < cur), avgPay = past.length ? past.reduce((a, r) => a + r.pay, 0) / past.length : 0; const mname = k => MONTHS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4); return `<h3 style="margin-top:28px">Your pay by month</h3><p class="note" style="margin-top:0">${rec ? 'Commission pays back the draw first. Only what\'s left over is added to your pay.' : 'The draw is yours. Commission adds on top.'} Before taxes.${past.length ? ` Average of your past months: <b>${mv(avgPay)}</b> a month.` : ''}</p><div class="scroll"><table class="stack paytbl"><thead><tr><th>Month</th><th>Draws</th><th>Commission</th>${rec ? '<th>Paid back to draw</th>' : ''}<th>Over the draw</th><th>Your pay</th></tr></thead><tbody>${rows.slice(-12).reverse().map(r => `<tr class="${r.k > cur ? 'fut' : r.k === cur ? 'curm' : ''}"><td>${mname(r.k)}${r.k > cur ? '<small class="dsub">if pipeline closes</small>' : r.k === cur ? '<small class="dsub">this month</small>' : ''}</td><td>${mv(r.d)}</td><td>${mv(r.c)}</td>${rec ? `<td>${mv(r.back)}</td>` : ''}<td>${mv(r.over)}</td><td><b>${mv(r.pay)}</b></td></tr>`).join('')}</tbody></table></div>`; })() : ''}
+  ${c.start ? (() => { const hz = parseD(horizon > td ? horizon : td), eom = dkey(new Date(hz.getFullYear(), hz.getMonth() + 1, 0)), rows = payByMonth(m, eom, true), cur = td.slice(0, 7), past = rows.filter(r => r.k < cur), avgPay = past.length ? past.reduce((a, r) => a + r.pay, 0) / past.length : 0; const mname = k => MONTHS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4); return `<h3 style="margin-top:28px">Your pay by month</h3><p class="note" style="margin-top:0">${rec ? 'Your draw is an advance on your commission. Each month the commission goes against the draw first, including any draw you still owe back. You only get paid more than the draw when commission is bigger than all of it.' : 'The draw is yours to keep. In a month where commission beats the draw, you get the difference.'} Before taxes.${past.length ? ` Average of your past months: <b>${mv(avgPay)}</b> a month.` : ''}</p><div class="scroll"><table class="stack paytbl"><thead><tr><th>Month</th><th>Draws</th><th>Commission</th>${rec ? '<th>Paid back to draw</th>' : ''}<th>Over the draw</th><th>Your pay</th></tr></thead><tbody>${rows.slice(-12).reverse().map(r => `<tr class="${r.k > cur ? 'fut' : r.k === cur ? 'curm' : ''}"><td>${mname(r.k)}${r.k > cur ? '<small class="dsub">if pipeline closes</small>' : r.k === cur ? '<small class="dsub">this month</small>' : ''}</td><td>${mv(r.d)}</td><td>${mv(r.c)}</td>${rec ? `<td>${mv(r.back)}</td>` : ''}<td>${mv(r.over)}</td><td><b>${mv(r.pay)}</b></td></tr>`).join('')}</tbody></table></div>`; })() : ''}
   ${c.start ? `<h3 style="margin-top:28px">Draws vs commission</h3><p class="note" style="margin-top:0">Running totals since your first draw. Dashed is your pipeline, if it closes on time.</p><div id="mchart" class="mchart"></div>` : ''}
   </div></div>
 
@@ -1131,20 +1129,21 @@ V.money = () => {
   <div class="cols"><div>${deals.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Close</th><th>Deal</th><th>Loan</th><th>Status</th><th>You earn</th><th></th></tr></thead><tbody>${deals.map(d => `<tr class="st-${esc(d.status)}"><td>${d.date ? fmt(parseD(d.date)) : '–'}</td><td>${esc(str(d.label))}</td><td>${mv(num(d.amount))}</td><td><span class="ptag ${d.status === 'pipeline' ? 'mv' : 'me'}">${cap(str(d.status))}</span></td><td>${mv(comm(m, d))}</td><td>${mActs('deals', d.id)}</td></tr>`).join('')}</tbody></table></div>
    <p class="note">Pipeline ${mv(pipeC)} · Closed this year ${mv(ytdC)}. Nicknames only, no borrower names or loan details.</p>` : '<p class="note">No deals yet. Add your pipeline and closings; the draw math updates as you go.</p>'}</div>
    <div>${mForm('deals', 'Add a deal')}</div></div>
-  ${c.start ? `<h3 style="margin-top:28px">Draw checks</h3><div class="scroll"><table class="stack"><thead><tr><th>Payday</th><th>Draw</th><th></th></tr></thead><tbody>${drawRows.map(([k, a, sk]) => `<tr><td>${fmt(parseD(k))} ${parseD(k).getFullYear()}</td><td>${sk ? '<span class="ptag">Skipped</span>' : mv(a)}</td><td><button class="linkbtn" type="button" data-mskip="${k}">${sk ? 'Undo' : 'Didn\'t get it'}</button></td></tr>`).join('')}</tbody></table></div><p class="note">The newest 8. Each new payday adds itself.</p>` : ''}
+  ${c.start ? `<h3 style="margin-top:28px">Draw checks</h3><div class="scroll"><table class="stack"><thead><tr><th>Payday</th><th>Draw</th><th></th></tr></thead><tbody>${drawRows.map(([k, a, sk, xid]) => `<tr><td>${fmt(parseD(k))} ${parseD(k).getFullYear()}${xid ? ' <span class="ptag">Extra check</span>' : ''}</td><td>${sk ? '<span class="ptag">Skipped</span>' : mv(a)}</td><td>${xid ? `<button class="linkbtn" type="button" data-mxdel="${esc(String(xid))}">Remove</button>` : `<button class="linkbtn" type="button" data-mskip="${k}">${sk ? 'Undo' : 'Didn\'t get it'}</button>`}</td></tr>`).join('')}</tbody></table></div><p class="note">The newest 8. Each new payday adds itself. Got a draw check on another day? Add it here and it counts toward what you've drawn.</p>
+  <form class="inline" data-mcheck="1"><span>Add a check on</span><input name="date" type="date" required><span>for</span><input name="amt" inputmode="decimal" placeholder="1,500" required><button class="btn sm" type="submit">Add check</button></form>` : ''}
   </div></div>
 
   <div class="band alt money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Cash<span class="acc">checking, savings and the monthly flow</span></h2>
   <div class="grid kpis"><div class="card"><div class="kl">Checking + savings</div><div class="big"><span class="mv">${usd(cash)}</span></div><span>${accts.length} ${accts.length === 1 ? 'account' : 'accounts'}</span></div>
    <div class="card"><div class="kl">Monthly bills + minimums</div><div class="big"><span class="mv">${usd(billT + mins)}</span></div><span>${mv(billT)} bills · ${mv(mins)} debt minimums</span></div>
-   <div class="card"><div class="kl">Left each month</div><div class="big"><span class="mv">${num(c.net) ? usd(left) : '–'}</span></div><span>${num(c.net) ? 'draw take-home ' + mv(takeMo) + ' minus bills and minimums. Commission over the draw is extra.' : 'add take-home per check above'}</span></div>
+   <div class="card"><div class="kl">Left each month</div><div class="big"><span class="mv">${num(c.net) ? usd(left) : '–'}</span></div><span>${num(c.net) ? 'draw take-home ' + mv(takeMo) + ' minus bills and minimums' : 'add take-home per check above'}</span></div>
    <div class="card"><div class="kl">Emergency fund</div><div class="big">${billT + mins ? (savings / (billT + mins)).toFixed(1) : '–'}</div><span>months of bills in savings</span></div></div>
   <div class="cols"><div><h3>Accounts</h3>${accts.length ? `<ul class="agenda">${accts.map(a => `<li><div><b>${esc(str(a.name))}</b><span>${cap(str(a.kind || 'other'))}${a.t ? ' · updated ' + fmt(parseD(a.t)) : ''}</span></div><div class="acts"><input class="small mbal" data-mbal="${esc(a.id)}" inputmode="decimal" value="${esc(String(a.bal || ''))}" aria-label="${esc(str(a.name))} balance">${mActs('accts', a.id)}</div></li>`).join('')}</ul><p class="note">Type a new balance and press Tab or Enter to update it.</p>` : '<p class="note">Add your checking and savings.</p>'}
    <div style="margin-top:16px">${mForm('accts', 'Add an account')}</div></div>
    <div><h3>Monthly bills</h3>${bills.length ? `<ul class="agenda">${bills.sort((a, b) => num(a.due) - num(b.due)).map(b => `<li><div><b>${esc(str(b.name))}</b><span>${mv(num(b.amt))} a month${b.due ? ' · due the ' + num(b.due) + ordn(num(b.due)) : ''}</span></div>${mActs('bills', b.id)}</li>`).join('')}</ul>` : '<p class="note">Rent, car, insurance, phone, subscriptions, your business tools. Leave card minimums out: Debts counts those.</p>'}
    <div style="margin-top:16px">${mForm('bills', 'Add a bill')}</div></div></div>
-  <h3 style="margin-top:28px">When a commission check lands</h3><p class="note" style="margin-top:0">Pick your split once, then follow it every time. ${rec && owedNow > 0 ? `Once you're out of the draw, one ${mv(avg)} closing puts ${mv(perLoan)} on your check before taxes. Here's how it splits:` : `Example: one ${mv(avg)} closing is ${mv(perLoan)} before taxes. Here's how it splits:`}</p>
-  <div class="fills splits">${[['save', 'Savings'], ['debt', 'Extra on debt'], ['goals', 'Goals'], ['spend', 'Spend']].map(([k, l]) => `<label>${l} %<input data-msplit="${k}" type="number" min="0" max="100" value="${num(split[k])}"><small>${mv(perLoan * num(split[k]) / 100)}</small></label>`).join('')}</div>${splitT !== 100 ? `<p class="note warnn">Your split adds to ${splitT}%. Make it 100.</p>` : ''}
+  <h3 style="margin-top:28px">When a commission check lands</h3><p class="note" style="margin-top:0">Pick your split once, then follow it every time. Commission only becomes extra pay once it covers your draws${rec ? ' and anything you owe back' : ''}. Example: 3 closings at ${mv(avg)} in one month earn ${mv(perLoan * 3)}. Minus that month's ${mv(drawMo)} in draws${rec && owedNow > 0 ? ' and the ' + mv(owedNow) + ' you owe back' : ''}, the extra is ${mv(xtra)} before taxes. Here's how it splits:</p>
+  <div class="fills splits">${[['save', 'Savings'], ['debt', 'Extra on debt'], ['goals', 'Goals'], ['spend', 'Spend']].map(([k, l]) => `<label>${l} %<input data-msplit="${k}" type="number" min="0" max="100" value="${num(split[k])}"><small>${mv(xtra * num(split[k]) / 100)}</small></label>`).join('')}</div>${splitT !== 100 ? `<p class="note warnn">Your split adds to ${splitT}%. Make it 100.</p>` : ''}
   </div></div>
 
   <div class="band money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Debts<span class="acc">what you owe and the fastest way out</span></h2>
@@ -1259,6 +1258,7 @@ document.addEventListener('click', e => {
   const mdl = e.target.closest('[data-mdel]'); if (mdl) { const k = mdl.dataset.mdel; if (mArm === k) { const [col, id] = k.split(':'); delete MN()[col][id]; mArm = null; if (mEdit && mEdit.id === id) mEdit = null; save(); } else { mArm = k; setTimeout(() => { if (mArm === k) { mArm = null; render(); } }, 4000); } render(); return; }
   if (e.target.closest('[data-mx]')) { mEdit = null; render(); return; }
   const mch = e.target.closest('[data-mchdel]'); if (mch) { const m = MN(); m.changes = m.changes.filter(c => c.from !== mch.dataset.mchdel); save(); render(); return; }
+  const mxd = e.target.closest('[data-mxdel]'); if (mxd) { const m = MN(), id = mxd.dataset.mxdel; m.extraChecks = m.extraChecks.filter(x => (x.id || x.date) !== id); save(); render(); return; }
   const msk = e.target.closest('[data-mskip]'); if (msk) { const m = MN(), k = msk.dataset.mskip; if (m.skip[k]) delete m.skip[k]; else m.skip[k] = 1; save(); render(); return; }
   const mdn = e.target.closest('[data-mdone]'); if (mdn) { const m = MN(), k = mdn.dataset.mdone; if (m.done[k]) delete m.done[k]; else m.done[k] = 1; save(); render(); return; }
   if (e.target.id === 'mexport') { offer('engine-money-backup-' + dkey(new Date()) + '.json', JSON.stringify(MN(), null, 1), e.target); return; }
@@ -1294,6 +1294,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', async e => {
   if (e.target.dataset.madd) { e.preventDefault(); const col = e.target.dataset.madd, m = MN(), f = new FormData(e.target), o = {}; MF[col].forEach(([k, , t]) => { const v = String(f.get(k) || '').trim(); o[k] = t === 'money' || t === 'number' ? (v === '' ? '' : num(v)) : v; }); if (col === 'accts') o.t = dkey(new Date()); const id = mEdit && mEdit.col === col ? mEdit.id : newId(col.slice(0, 2)); m[col][id] = Object.assign({}, m[col][id] || {}, o); mEdit = null; save(); render(); return; }
+  if (e.target.dataset.mcheck) { e.preventDefault(); const m = MN(), f = new FormData(e.target), date = String(f.get('date') || ''), amt = num(f.get('amt')); if (!date || !amt) return; m.extraChecks.push({id: Date.now().toString(36), date, amt}); save(); render(); return; }
   if (e.target.dataset.mchange) { e.preventDefault(); const m = MN(), f = new FormData(e.target), from = String(f.get('from') || ''), amt = num(f.get('amt')); if (!from) return; m.changes = m.changes.filter(c => c.from !== from).concat([{from, amt}]); save(); render(); return; }
   if (e.target.id === 'evf') { e.preventDefault(); const f = new FormData(e.target); const o = {}; ['kind','title','date','start','end','where','who','notes'].forEach(k => { o[k] = String(f.get(k) || '').trim(); }); if (!o.title || !o.date) return; o.t = Date.now(); const id = editId || newId('e'); calSel = o.date; const d = parseD(o.date); calM = new Date(d.getFullYear(), d.getMonth(), 1); editId = null; await putItem('events', id, o); render(); }
   if (e.target.id === 'cvf') { e.preventDefault(); const f = new FormData(e.target); const o = {date: String(f.get('date')), count: Math.max(0, parseInt(f.get('count'), 10) || 0), zone: String(f.get('zone')), streets: String(f.get('streets') || '').trim(), talks: Math.max(0, parseInt(f.get('talks'), 10) || 0), notes: String(f.get('notes') || '').trim(), t: Date.now()}; cvZone = o.zone; await putItem('canvass', newId('c'), o); render(); }
