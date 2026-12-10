@@ -355,6 +355,7 @@ tr.st-pipeline td{color:var(--muted)}
 .hidenum .mv{filter:blur(8px);user-select:none}
 .mform .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
 .mbal{width:120px!important;margin:0!important}
+.paytbl tr.fut td{color:var(--muted)}.paytbl tr.curm{background:rgba(58,134,255,.10)}.paytbl td b{color:#fff}
 /* motion */
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(90px,60px) scale(1.15)}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -994,6 +995,22 @@ function drawSim(m, until, withPipe) {
   if (m.cfg.type !== 'recoverable') { const per = {}; drawList(m, until).forEach(([k, a]) => { per[k] = {d: a, c: 0}; }); const keys = Object.keys(per).sort(); vals(m.deals).forEach(x => { if (!x.date || x.date > until || !(earnedD(x) || (withPipe && x.status === 'pipeline'))) return; let pk = keys.filter(k => k <= x.date).pop(); if (pk) per[pk].c += comm(m, x); }); paid = Object.values(per).reduce((a, p) => a + Math.max(0, p.c - p.d), 0); owed = 0; }
   return {cd, cc, owed, paid, brk, pts};
 }
+function payByMonth(m, until, withPipe) {
+  const ev = drawList(m, until).map(([k, a]) => ({k, d: a, c: 0}));
+  vals(m.deals).forEach(x => { if (!x.date || x.date > until) return; if (earnedD(x) || (withPipe && x.status === 'pipeline')) ev.push({k: x.date, d: 0, c: comm(m, x)}); });
+  ev.sort((a, b) => a.k.localeCompare(b.k) || b.d - a.d);
+  const rec = m.cfg.type === 'recoverable', mo = {}; let owed = 0;
+  const per = {}; if (!rec) drawList(m, until).forEach(([k, a]) => { per[k] = a; });
+  ev.forEach(e => {
+    const r = mo[e.k.slice(0, 7)] = mo[e.k.slice(0, 7)] || {d: 0, c: 0, back: 0, over: 0};
+    r.d += e.d;
+    if (!e.c) { if (rec) owed += e.d; return; }
+    r.c += e.c;
+    if (rec) { const back = Math.min(owed, e.c); r.back += back; r.over += e.c - back; owed -= back; }
+    else { r.over += e.c; }
+  });
+  return Object.entries(mo).sort((a, b) => a[0].localeCompare(b[0])).map(([k, r]) => Object.assign({k, pay: r.d + r.over}, r));
+}
 function payoff(m) {
   let ds = vals(m.debts).filter(d => num(d.bal) > 0).map(d => ({n: str(d.name) || 'Debt', b: num(d.bal), r: num(d.apr) / 1200, min: num(d.min)}));
   if (!ds.length) return null;
@@ -1106,6 +1123,7 @@ V.money = () => {
    </ul>
    ${M.money ? `<div class="mnotes">${M.money.drawNotes.map(n => `<p><b>${esc(n[0])}.</b> ${esc(n[1])}</p>`).join('')}</div>` : ''}</div>
   </div>
+  ${c.start ? (() => { const hz = parseD(horizon > td ? horizon : td), eom = dkey(new Date(hz.getFullYear(), hz.getMonth() + 1, 0)), rows = payByMonth(m, eom, true), cur = td.slice(0, 7), past = rows.filter(r => r.k < cur), avgPay = past.length ? past.reduce((a, r) => a + r.pay, 0) / past.length : 0; const mname = k => MONTHS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4); return `<h3 style="margin-top:28px">Your pay by month</h3><p class="note" style="margin-top:0">${rec ? 'Commission pays back the draw first. Only what\'s left over is added to your pay.' : 'The draw is yours. Commission adds on top.'} Before taxes.${past.length ? ` Average of your past months: <b>${mv(avgPay)}</b> a month.` : ''}</p><div class="scroll"><table class="stack paytbl"><thead><tr><th>Month</th><th>Draws</th><th>Commission</th>${rec ? '<th>Paid back to draw</th>' : ''}<th>Over the draw</th><th>Your pay</th></tr></thead><tbody>${rows.slice(-12).reverse().map(r => `<tr class="${r.k > cur ? 'fut' : r.k === cur ? 'curm' : ''}"><td>${mname(r.k)}${r.k > cur ? '<small class="dsub">if pipeline closes</small>' : r.k === cur ? '<small class="dsub">this month</small>' : ''}</td><td>${mv(r.d)}</td><td>${mv(r.c)}</td>${rec ? `<td>${mv(r.back)}</td>` : ''}<td>${mv(r.over)}</td><td><b>${mv(r.pay)}</b></td></tr>`).join('')}</tbody></table></div>`; })() : ''}
   ${c.start ? `<h3 style="margin-top:28px">Draws vs commission</h3><p class="note" style="margin-top:0">Running totals since your first draw. Dashed is your pipeline, if it closes on time.</p><div id="mchart" class="mchart"></div>` : ''}
   </div></div>
 
@@ -1119,7 +1137,7 @@ V.money = () => {
   <div class="band alt money${c.hide ? ' hidenum' : ''}"><div class="wrap"><h2>Cash<span class="acc">checking, savings and the monthly flow</span></h2>
   <div class="grid kpis"><div class="card"><div class="kl">Checking + savings</div><div class="big"><span class="mv">${usd(cash)}</span></div><span>${accts.length} ${accts.length === 1 ? 'account' : 'accounts'}</span></div>
    <div class="card"><div class="kl">Monthly bills + minimums</div><div class="big"><span class="mv">${usd(billT + mins)}</span></div><span>${mv(billT)} bills · ${mv(mins)} debt minimums</span></div>
-   <div class="card"><div class="kl">Left each month</div><div class="big"><span class="mv">${num(c.net) ? usd(left) : '–'}</span></div><span>${num(c.net) ? 'take-home ' + mv(takeMo) + ' minus bills and minimums' : 'add take-home per check above'}</span></div>
+   <div class="card"><div class="kl">Left each month</div><div class="big"><span class="mv">${num(c.net) ? usd(left) : '–'}</span></div><span>${num(c.net) ? 'draw take-home ' + mv(takeMo) + ' minus bills and minimums. Commission over the draw is extra.' : 'add take-home per check above'}</span></div>
    <div class="card"><div class="kl">Emergency fund</div><div class="big">${billT + mins ? (savings / (billT + mins)).toFixed(1) : '–'}</div><span>months of bills in savings</span></div></div>
   <div class="cols"><div><h3>Accounts</h3>${accts.length ? `<ul class="agenda">${accts.map(a => `<li><div><b>${esc(str(a.name))}</b><span>${cap(str(a.kind || 'other'))}${a.t ? ' · updated ' + fmt(parseD(a.t)) : ''}</span></div><div class="acts"><input class="small mbal" data-mbal="${esc(a.id)}" inputmode="decimal" value="${esc(String(a.bal || ''))}" aria-label="${esc(str(a.name))} balance">${mActs('accts', a.id)}</div></li>`).join('')}</ul><p class="note">Type a new balance and press Tab or Enter to update it.</p>` : '<p class="note">Add your checking and savings.</p>'}
    <div style="margin-top:16px">${mForm('accts', 'Add an account')}</div></div>
