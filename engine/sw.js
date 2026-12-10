@@ -1,6 +1,6 @@
 // 2027 Engine: works with no signal. Network first so new posts show right away.
-const VERSION = 'engine-202612101454';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'data.enc', 'feed.enc', 'logo-dark.png', 'eho-dark.png', 'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png',
+const VERSION = 'engine-202612101516';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'data.enc', 'feed.enc', 'logo-white.png', 'eho-light.png', 'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png',
   'fonts/Archivo-400.ttf', 'fonts/Archivo-500.ttf', 'fonts/Archivo-600.ttf', 'fonts/Archivo-700.ttf', 'fonts/Archivo-800.ttf', 'fonts/ZillaSlab-700.ttf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('engine-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
