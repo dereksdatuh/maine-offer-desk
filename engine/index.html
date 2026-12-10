@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baxter 2027 Engine</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#141C27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2027 Engine">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+/* VOICE: a coach in your pocket; plain, bold, local.
+   IDEA: the season playbook from Derek's office flyer, turned into a daily console.
+   PICTURE: Today: the 9 to 4 day with the live block lit green and a big clock.
+   COLOUR and TYPE: brand fog, ink, slate, cream, green accent; Archivo 800 caps + Zilla Slab green.
+   LAYOUT: lock screen, ink tab bar, full-width bands, ruled lists, square corners. */
+@font-face{font-family:Archivo;font-weight:400;src:url(fonts/Archivo-400.ttf)}
+@font-face{font-family:Archivo;font-weight:500;src:url(fonts/Archivo-500.ttf)}
+@font-face{font-family:Archivo;font-weight:600;src:url(fonts/Archivo-600.ttf)}
+@font-face{font-family:Archivo;font-weight:700;src:url(fonts/Archivo-700.ttf)}
+@font-face{font-family:Archivo;font-weight:800;src:url(fonts/Archivo-800.ttf)}
+@font-face{font-family:'Zilla Slab';font-weight:700;src:url(fonts/ZillaSlab-700.ttf)}
+:root{color-scheme:light;--fog:#E9EAEC;--fogl:#F2F2F3;--ink:#141C27;--slate:#50555D;--cream:#ECEDDA;--green:#119F6A;--sprout:#7BC873;--rule:#C9CBCF}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--fog);color:var(--ink);font:16px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--green);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--fogl)}.dark{background:var(--ink);color:#fff}
+h1,h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px)}h2{font-size:clamp(26px,3.2vw,40px)}
+.acc{display:block;font-family:'Zilla Slab',Georgia,serif;font-weight:700;color:var(--green);text-transform:none;font-size:.8em;margin-top:6px}
+.dark .acc{color:var(--sprout)}
+h3{font-size:19px;margin:0 0 8px;font-weight:700}
+.lede{font-size:clamp(17px,1.7vw,20px);max-width:68ch;margin:14px 0 0}
+.note{font-size:14px;color:var(--slate);margin-top:10px}.dark .note{color:#C9CBCF}
+/* lock */
+#lock{position:fixed;inset:0;z-index:50;background:var(--fog);display:grid;place-items:center;padding:24px}
+#lock::before{content:"";position:absolute;inset:0;background:var(--fogl);clip-path:polygon(55% 0,100% 0,100% 65%)}
+#lock::after{content:"";position:absolute;inset:0;background:var(--slate);clip-path:polygon(100% 78%,100% 100%,72% 100%)}
+.lockbox{position:relative;z-index:1;width:min(440px,100%)}
+.lockbox img{width:220px;display:block;margin-bottom:28px}
+.lockbox h1{font-size:clamp(30px,6vw,44px)}
+.lockbox form{display:flex;gap:8px;margin-top:22px}
+.lockbox input{flex:1;height:52px;border:4px solid var(--slate);background:#fff;padding:0 14px;font-size:18px;border-radius:0}
+.btn{height:52px;padding:0 20px;background:var(--ink);color:#fff;border:0;font-weight:700;border-radius:0}
+.btn.g{background:var(--green)}
+.btn.sm{height:40px;padding:0 14px;font-size:14px}
+.rem{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600;font-size:15px}.lockbox .rem input{flex:none;width:22px;height:22px;padding:0;border:0;accent-color:var(--green)}
+.rem[hidden]{display:none}
+.err{color:#B3261E;font-weight:600;min-height:24px;margin-top:10px}
+body.locked #app{display:none}
+/* top */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(5vw,16px);background:var(--fog);border-bottom:2px solid var(--slate)}
+header.top img{width:clamp(130px,16vw,190px);display:block}
+.plate{background:var(--cream);border:4px solid var(--slate);padding:5px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.toprt{display:flex;gap:10px;align-items:center}
+.ghost{background:none;border:2px solid var(--slate);height:36px;padding:0 12px;font-weight:600;font-size:13px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--ink);position:sticky;top:0;z-index:20;scrollbar-width:thin}
+nav.tabs a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{border-bottom-color:var(--sprout);color:var(--sprout)}
+.view{display:none}.view.on{display:block}
+/* common */
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:24px}
+.card{border-top:8px solid var(--ink);padding:14px 0 4px}
+.card.win{background:var(--cream);border:4px solid var(--slate);border-top:8px solid var(--green);padding:14px}
+.dark .card{border-top-color:var(--sprout)}
+.big{font-weight:800;font-size:clamp(34px,4.4vw,54px);line-height:1;letter-spacing:-.02em}
+.card b{display:block;font-weight:700;font-size:17px;margin-top:8px}
+.card span{color:var(--slate);font-size:14.5px}.dark .card span{color:#C9CBCF}
+.cols{display:grid;gap:clamp(22px,4vw,48px);grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin-top:24px}
+.rl{list-style:none;padding:0;margin:12px 0 0}
+.rl li{padding:11px 0;border-top:2px solid var(--slate)}.rl li:last-child{border-bottom:2px solid var(--slate)}
+.dark .rl li{border-color:#4a525e}
+.num{counter-reset:n}.num li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:6px}
+.num li::before{content:counter(n);font-family:'Zilla Slab',serif;font-weight:700;color:var(--green);font-size:24px;line-height:1.1}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+th{text-align:left;font-weight:700;border-bottom:3px solid var(--ink);padding:9px 12px 9px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:11px 12px 11px 0;vertical-align:top}
+td:first-child{font-weight:600}
+.dark th{border-color:var(--sprout)}.dark td{border-color:#3a4350}
+.quote{background:var(--cream);border-left:6px solid var(--green);padding:14px 16px;font-size:16.5px;margin-top:10px;color:var(--ink)}
+.qrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.copy{background:var(--ink);color:#fff;border:0;height:40px;padding:0 14px;font-weight:700;font-size:13.5px;flex:none}
+.copy.done{background:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:2px solid var(--slate);background:#fff;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;background:var(--cream);border:2px solid var(--slate);padding:2px 8px;font-size:13px;font-weight:600;margin:3px 4px 3px 0}
+/* today */
+.todayhead{display:grid;gap:20px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end}
+.clock{font-weight:800;font-size:clamp(56px,9vw,112px);line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.theme{font-family:'Zilla Slab',serif;font-weight:700;color:var(--green);font-size:clamp(26px,3vw,36px)}
+.sched{margin-top:24px;border-top:3px solid var(--ink)}
+.row{display:grid;grid-template-columns:44px minmax(110px,170px) 1fr minmax(0,240px);gap:16px;padding:16px 10px;border-bottom:1px solid var(--rule);align-items:start}
+.row .t{font-weight:800;font-size:clamp(20px,2.4vw,28px);line-height:1;white-space:nowrap}
+.row .t small{display:block;font-size:13px;font-weight:600;color:var(--slate);margin-top:5px}
+.row h3{text-transform:uppercase;font-weight:800;font-size:17px;margin-bottom:4px}
+.row .done{font-size:14px;color:var(--slate);border-left:4px solid var(--green);padding-left:10px}
+.row.now{background:var(--cream);outline:4px solid var(--green);outline-offset:-4px}
+.row.past h3,.row.past .t{color:var(--slate)}
+.row.ticked h3{text-decoration:line-through;text-decoration-color:var(--green);text-decoration-thickness:3px}
+.box{width:32px;height:32px;border:3px solid var(--slate);background:#fff;display:grid;place-items:center;font-weight:800;color:#fff;padding:0}
+.box[aria-checked=true]{background:var(--green);border-color:var(--green)}
+@media(max-width:760px){.row{grid-template-columns:40px 1fr}.row>div:nth-child(3),.row>div:nth-child(4){grid-column:2}.todayhead{grid-template-columns:1fr}}
+.wins{display:grid;gap:8px;margin-top:10px}
+.wins input{height:48px;border:3px solid var(--slate);padding:0 12px;background:#fff;font-size:16px;border-radius:0;width:100%}
+/* score */
+.sc{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:20px}
+.sc div.s{background:#fff;border-top:6px solid var(--ink);padding:14px}
+.sc .lab{font-weight:700}
+.sc .ctl{display:flex;align-items:center;gap:10px;margin-top:10px}
+.sc .ctl button{width:44px;height:44px;border:2px solid var(--slate);background:var(--fog);font-weight:800;font-size:20px;padding:0}
+.sc .v{font-weight:800;font-size:34px;min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--fog);margin-top:10px}.bar i{display:block;height:100%;background:var(--green)}
+.sc .tgt{color:var(--slate);font-size:14px}
+.weeknav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.weeknav strong{font-size:18px}
+/* funnel, road */
+.fb{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:9px 0}
+.fb i{display:block;height:36px;background:var(--slate);opacity:.55}.fb i.g{background:var(--green);opacity:1}
+.fbar{display:flex;align-items:center}.fb em{font-style:normal;font-weight:800;margin-left:10px}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:24px;border:4px solid var(--slate);background:#fff}
+.road>div{padding:18px;border-right:1px solid var(--rule)}.road>div:last-child{border-right:0;background:var(--cream)}
+.road .q{font-weight:800;text-transform:uppercase;font-size:22px}.road .m{color:var(--slate);font-size:14px;font-weight:600}
+.road ul{padding-left:18px;margin:10px 0}
+.gate{font-weight:700;border-top:2px solid var(--slate);padding-top:9px}
+.gate::before{content:"";display:inline-block;width:10px;height:10px;background:var(--green);transform:rotate(45deg);margin-right:10px}
+.vision{display:block;width:100%;height:auto;border:5px solid var(--slate);margin-top:22px}
+/* tiktok */
+.idea{background:#fff;border-top:8px solid var(--green);padding:22px;margin-top:18px}
+.idea .s{font-family:'Zilla Slab',serif;font-weight:700;color:var(--green);font-size:18px}
+.idea .h{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:6px 0 10px;text-transform:none}
+.ilist{list-style:none;padding:0;margin:10px 0 0;columns:2 320px;column-gap:28px}
+.ilist li{break-inside:avoid;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ilist li.used span{color:var(--slate);text-decoration:line-through}
+.mini{width:28px;height:28px;flex:none;border:2px solid var(--slate);background:#fff;padding:0;font-weight:800;color:#fff}
+.mini[aria-checked=true]{background:var(--green);border-color:var(--green)}
+.friday input{height:48px;border:3px solid var(--slate);padding:0 12px;background:#fff;font-size:16px;border-radius:0;width:min(320px,100%)}
+.chk{list-style:none;padding:0;margin:10px 0 0}
+.chk li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.chk li.ok span{text-decoration:line-through;color:var(--slate)}
+.sync{font-size:12.5px;color:var(--slate)}
+/* glance */
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:22px;border:4px solid var(--slate);background:#fff}
+.glance a{display:block;padding:14px 16px;text-decoration:none;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.glance a:hover{background:var(--cream)}
+.glance small{display:block;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.06em;color:var(--green)}
+.glance b{display:block;font-weight:800;font-size:18px;line-height:1.2;margin:4px 0 2px}
+.glance span{color:var(--slate);font-size:14px}
+/* posts */
+.post{background:#fff;padding:18px;border-top:8px solid var(--ink)}
+.post.p-fb{border-top-color:#50555D}.post.p-ig{border-top-color:var(--green)}.post.p-li{border-top-color:var(--ink)}.post.p-tt{border-top-color:var(--sprout)}
+.post.mk{border-top-color:var(--green)}
+.post .pl{font-weight:800;text-transform:uppercase;font-size:20px;letter-spacing:-.01em}
+.post .qrow{margin-top:6px}
+.post .quote{white-space:pre-wrap;font-size:15.5px;max-height:460px;overflow:auto}
+.postimg{display:block;width:min(540px,100%);height:auto;border:5px solid var(--slate);margin-top:18px}
+.linkbtn{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px;text-align:left;min-height:32px}
+/* calendar */
+.calbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.calt{font-weight:800;text-transform:uppercase;font-size:clamp(20px,2.4vw,28px);min-width:220px;text-align:center}
+.tog{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-left:auto;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--green)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:14px;border-top:3px solid var(--ink);border-left:1px solid var(--rule);background:#fff}
+.cal .dow{font-weight:700;font-size:13px;text-transform:uppercase;padding:8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--fogl)}
+.cell{min-height:112px;border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:#fff;text-align:left;padding:6px;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.cell:hover{background:var(--fogl)}
+.cell.out{background:var(--fog);color:var(--slate)}
+.cell .dn{font-weight:800;font-size:15px}
+.cell.today .dn{background:var(--green);color:#fff;width:28px;height:28px;display:grid;place-items:center}
+.cell.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.ev{display:block;font-size:12px;line-height:1.25;padding:2px 5px;border-left:4px solid var(--k,var(--slate));background:var(--fogl);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ev.wk{font-weight:500;color:var(--slate);background:none;border-left-style:dotted}
+.more{font-size:12px;color:var(--slate);font-weight:600}
+.k-openhouse{--k:var(--green)}.k-canvass{--k:#C08A1E}.k-event{--k:var(--ink)}.k-show{--k:#3E7CB1}.k-meeting{--k:var(--sprout)}.k-giving{--k:#B3261E}.k-other,.k-plan,.k-room,.k-agents{--k:var(--slate)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--slate);font-weight:600}
+.legend i{display:inline-block;width:14px;height:14px;background:var(--k);margin-right:6px;vertical-align:-2px}
+.agenda{list-style:none;padding:0;margin:10px 0 0}
+.agenda li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 12px 12px 14px;border-left:6px solid var(--k,var(--slate));background:#fff;margin-bottom:8px}
+.agenda b{display:block;font-weight:700}.agenda span{display:block;color:var(--slate);font-size:14px}
+.acts{display:flex;gap:6px;align-items:flex-start}
+.evf{background:#fff;border-top:8px solid var(--green);padding:18px;display:grid;gap:12px;align-content:start}
+.evf.wide{margin-top:26px}
+.evf label,.fills label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.evf input,.evf select,.evf textarea,.fills input,input.small{border:3px solid var(--slate);background:#fff;padding:10px 12px;font-size:16px;border-radius:0;min-height:48px;width:100%}
+input.small{width:110px;min-height:40px;padding:6px 8px;display:inline-block;margin-left:6px}
+.evf .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.fills{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:20px;max-width:820px}
+.stats .card span label{font-weight:600}
+.bar.big{height:16px;margin-top:20px;background:#fff;border:2px solid var(--slate)}
+@media(max-width:700px){.cell{min-height:58px;padding:4px}.ev{font-size:0;height:7px;padding:0;border:0;background:var(--k,var(--slate))}.ev.wk{display:none}.more{font-size:10px}.cal .dow{font-size:11px;padding:6px 2px;text-align:center}.calt{min-width:0;flex:1 1 100%;order:-1;text-align:left}.tog{margin-left:0}}
+footer{padding:24px max(5vw,16px) 36px;background:var(--fog);border-top:2px solid var(--slate);font-size:13.5px;color:var(--slate);display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+footer img{height:52px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--slate);font-weight:600}.stack td:empty{display:none}.fb{grid-template-columns:110px 1fr}.plate{display:none}}
+@media(prefers-reduced-motion:no-preference){.row.now{transition:background .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body class="locked">
+
+<div id="lock"><div class="lockbox">
+<img src="logo-dark.png" alt="Baxter Mortgage">
+<h1>2027 Engine<span class="acc">Derek Smith's game plan</span></h1>
+<form id="lockf" autocomplete="off"><label for="pw" class="sr" style="position:absolute;left:-9999px">Password</label><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn g" type="submit">Unlock</button></form>
+<label class="rem" id="remw" hidden><input type="checkbox" id="rem" checked> Keep me unlocked on this device</label>
+<div class="err" id="err" role="alert"></div>
+</div></div>
+
+<div id="app">
+<header class="top"><img src="logo-dark.png" alt="Baxter Mortgage"><div class="toprt"><span class="plate">2027 Engine · Derek Smith</span><span class="sync" id="sync" role="status"></span><button class="btn g sm" id="installbtn" type="button" hidden>Install as app</button><button class="ghost" id="lockbtn" type="button">Lock</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<main id="views"></main>
+<footer><div>Derek Smith, Loan Officer | NMLS #2810853 · Baxter Mortgage, LLC | Company NMLS #2752768<br>75 Portland Road, Kennebunk, ME 04043 · Equal Housing Opportunity · Private planning tool, not an advertisement</div><img src="eho-dark.png" alt="Equal Housing Opportunity"></footer>
+</div>
+
+<script>window.ENGINE_ENC = 1; window.ENGINE_SALT = "XqpzDy3C3lGepyXpl+pbeQ==";</script>
+<script>
+window.bootEngine = function () {
+if (window.__booted) return; window.__booted = 1;
+const P = window.PLAN, T = window.TT, M = window.MORE;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'baxter2027-state';
+let S = {checks:{}, scores:{}, used:{}, wins:{}, t:0};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+let db = null, uid = null, saveTimer = null;
+const syncEl = document.getElementById('sync');
+function save() {
+  S.t = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!db || !uid) return;
+    try { await db.collection('data/users/' + uid).doc('state').set({json: JSON.stringify(S), t: S.t}); }
+    catch (e) {}
+  }, 800);
+}
+/* shared data: calendar, door hanger log, daily posts (live from your account) */
+let EV = [], CV = [], FEED = window.ENGINE_FEED || {}, CFG = {}, shared = false;
+window.engineSetFeed = f => { FEED = f || {}; refresh(); };
+const typing = () => { const a = document.activeElement; return a && a.matches && a.matches('input,textarea,select') && !a.matches('[type=checkbox]'); };
+let pendingRender = false;
+function refresh() { if (typing()) { pendingRender = true; return; } render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; render(); } }, 50));
+function loadLocal() {
+  EV = Object.entries(S.events || {}).map(([id, d]) => Object.assign({id}, d));
+  CV = Object.entries(S.canvass || {}).map(([id, d]) => Object.assign({id}, d));
+  CFG = S.cfg || {};
+}
+loadLocal();
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+async function putItem(col, id, obj) {
+  if (shared) { try { await db.collection(col).doc(id).set(obj); return true; } catch (e) { syncEl.textContent = 'Could not save. Try again.'; return false; } }
+  S[col] = S[col] || {}; S[col][id] = obj; save(); loadLocal(); render(); return true;
+}
+async function delItem(col, id) {
+  if (shared) { try { await db.collection(col).doc(id).delete(); } catch (e) { syncEl.textContent = 'Could not delete. Try again.'; } return; }
+  if (S[col]) delete S[col][id]; save(); loadLocal(); render();
+}
+async function putCfg(obj) {
+  if (shared) { try { await db.doc('config/main').set(Object.assign({}, CFG, obj)); } catch (e) { syncEl.textContent = 'Could not save. Try again.'; } return; }
+  S.cfg = Object.assign({}, S.cfg, obj); save(); loadLocal();
+}
+function startShared() {
+  const rows = snap => snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+  const t = setTimeout(() => { if (!shared) syncEl.textContent = 'Can\'t reach your account yet. Showing this device.'; }, 10000);
+  db.collection('events').onSnapshot(snap => { if (!snap.metadata.fromCache) clearTimeout(t); shared = true; EV = rows(snap); syncEl.textContent = 'Live · synced to your account'; refresh(); }, () => { syncEl.textContent = 'Saved on this device'; });
+  db.collection('canvass').onSnapshot(snap => { CV = rows(snap); refresh(); }, () => {});
+  db.collection('feed').orderBy('date', 'desc').limit(45).onSnapshot(snap => { const f = {}; snap.docs.forEach(d => { f[d.id] = d.data(); }); FEED = f; refresh(); }, () => {});
+  db.doc('config/main').onSnapshot(snap => { CFG = snap.exists ? Object.assign({}, snap.data()) : {}; refresh(); }, () => {});
+}
+/* install as a desktop app (Claude desktop app) */
+function drawIcon() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#141C27'; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = '#50555D'; x.beginPath(); x.moveTo(256, 176); x.lineTo(256, 256); x.lineTo(176, 256); x.closePath(); x.fill();
+  x.fillStyle = '#FFFFFF'; x.font = '800 128px Archivo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText('27', 120, 158);
+  x.fillStyle = '#119F6A'; x.fillRect(44, 182, 152, 16);
+  return c.toDataURL('image/png');
+}
+(async () => {
+  try {
+    const desktop = await claude.use('desktop'); if (!desktop) return;
+    if (desktop.app && desktop.app.dock) { await document.fonts.ready; desktop.app.dock.setIcon(drawIcon()).catch(() => {}); return; }
+    const btn = document.getElementById('installbtn');
+    const offer = st => {
+      const open = st === 'installed' && desktop.install.open;
+      if (st === 'available' || open) { btn.hidden = false; btn.textContent = open ? 'Open app' : 'Install as app'; btn.onclick = () => desktop.install[open ? 'open' : 'request']().then(r => { if (r === 'installed' || r === 'opened') offer('installed'); }, () => {}); }
+      else if (st !== 'opened' && st !== 'cancelled') btn.hidden = true;
+    };
+    offer(await desktop.install.state());
+  } catch (e) {}
+})();
+let downloads = null;
+(async () => { try { downloads = await claude.use('downloads'); if (downloads) refresh(); } catch (e) {} })();
+(async () => {
+  try {
+    const user = await claude.use('user'); db = await claude.use('db');
+    if (!db) { syncEl.textContent = 'Saved on this device'; return; }
+    startShared();
+    if (!user) return;
+    uid = await user.id(); if (!uid) return;
+    const snap = await db.collection('data/users/' + uid).doc('state').get();
+    if (snap.exists) { const d = snap.data(); if (d.t > (S.t || 0)) { S = Object.assign({checks:{},scores:{},used:{},wins:{}}, JSON.parse(d.json)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (!shared) loadLocal(); refresh(); } }
+  } catch (e) { syncEl.textContent = 'Saved on this device'; }
+})();
+
+/* dates */
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function monday(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return x; }
+let weekOffset = 0;
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const fmt = d => MONTHS[d.getMonth()] + ' ' + d.getDate();
+const weekNo = d => { const start = monday(new Date(2027, 0, 4)); return Math.floor((monday(d) - start) / 6048e5); };
+
+/* copy */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const src = document.getElementById(b.dataset.copy); const txt = src ? src.textContent : '';
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600); }
+  catch (err) { b.textContent = 'Select and copy'; }
+});
+let qid = 0;
+const quote = (txt, label) => { const id = 'q' + (qid++); return `<div class="qrow">${label ? `<h3 style="margin:0">${esc(label)}</h3>` : '<span></span>'}<button class="copy" type="button" data-copy="${id}">Copy</button></div><div class="quote" id="${id}">${esc(txt)}</div>`; };
+
+/* tabs */
+const TABS = [['today','Today'],['posts','Today\'s posts'],['calendar','Calendar'],['canvass','Door hangers'],['score','Scoreboard'],['tiktok','TikTok'],['dms','Agent DMs'],['agents','Realtors'],['talk','Talk + intros'],['borrowers','Borrowers + shows'],['rooms','Rooms'],['plan','The plan'],['giving','Giving'],['first30','First 30 days'],['rules','Rules + budget']];
+document.getElementById('tabs').innerHTML = TABS.map(([k, l]) => `<a href="#${k}" data-k="${k}">${l}</a>`).join('');
+document.getElementById('views').innerHTML = TABS.map(([k]) => `<section class="view" id="v-${k}"></section>`).join('');
+
+/* views */
+const V = {};
+function glance() {
+  const p = postsFor(new Date()); const up = upcoming(1)[0]; const hung = hungTotal(), onHand = +CFG.hangers || 0;
+  const wk = dkey(monday(new Date())), sc = S.scores[wk] || {}; const face = sc[P.score[0][0]] || 0;
+  return `<div class="glance">
+  <a href="#posts"><small>Today's posts</small><b>${esc(p.title)}</b><span>${p.fresh ? 'Fresh, ready to copy' : 'From your bank, ready to copy'}</span></a>
+  <a href="#calendar"><small>Next on the calendar</small><b>${up ? esc(up[1].title) : 'Nothing yet'}</b><span>${up ? fmt(parseD(up[0])) + (up[1].start ? ' · ' + t12(up[1].start) : '') : 'Add your weekend open houses'}</span></a>
+  <a href="#canvass"><small>Door hangers</small><b>${hung.toLocaleString('en-US')} hung</b><span>${onHand ? Math.max(0, onHand - hung).toLocaleString('en-US') + ' left to hang' : 'Log your first outing'}</span></a>
+  <a href="#score"><small>This week</small><b>${face} of ${P.score[0][2]}</b><span>${esc(P.score[0][1])}</span></a></div>`;
+}
+V.today = () => {
+  const now = new Date(), dow = now.getDay(), dk = dkey(now);
+  const th = P.days[dow] || ['Weekend','Open houses with partners, festivals, rest. At least 2 community things a week happen evenings and weekends.'];
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const toM = s => +s.slice(0, 2) * 60 + +s.slice(3);
+  const twelve = s => { let h = +s.slice(0, 2); const m = s.slice(3); h = h > 12 ? h - 12 : h; return h + ':' + m; };
+  const wins = (S.wins[dk] || ['', '', '']);
+  const friday = dow === 5 ? `<div class="quote" style="margin-top:18px"><b>It's Friday.</b> Send the Friday texts at 9:00. Go to the Realtors tab for this week's text and value item.</div>` : '';
+  return `<div class="band"><div class="wrap">
+  <div class="todayhead"><div><div class="note" style="margin:0;font-weight:600">${DAYS[dow]}, ${fmt(now)}</div><div class="clock" id="clock">${twelve(pad(now.getHours()) + ':' + pad(now.getMinutes()))}</div><div class="theme">${esc(th[0])} day</div><p class="lede" style="margin-top:6px">${esc(th[1])}</p></div>
+  <div><h3>Today's 3 wins</h3><div class="wins">${[0,1,2].map(i => `<input data-win="${i}" value="${esc(wins[i] || '')}" placeholder="Win ${i + 1}" aria-label="Win ${i + 1}">`).join('')}</div></div></div>
+  ${friday}
+  ${glance()}
+  <div class="sched">${P.blocks.map((b, i) => {
+    const s = toM(b[0]), e = toM(b[1]); const on = mins >= s && mins < e && dow > 0 && dow < 6; const past = mins >= e && dow > 0 && dow < 6;
+    const ck = !!S.checks[dk + ':b' + i];
+    return `<div class="row ${on ? 'now' : ''} ${past ? 'past' : ''} ${ck ? 'ticked' : ''}"><button class="box" role="checkbox" aria-checked="${ck}" aria-label="Done: ${esc(b[2])}" data-ck="${dk}:b${i}">${ck ? '✓' : ''}</button><div class="t">${twelve(b[0])}<small>to ${twelve(b[1])}</small></div><div><h3>${esc(b[2])}${on ? ' · now' : ''}</h3>${esc(b[3])}</div><div class="done">${esc(b[4])}</div></div>`;
+  }).join('')}</div>
+  <p class="note">Live loan files come first: if a deal needs you, it takes the block and the block moves. No cold calls, ever.</p>
+  </div></div>`;
+};
+V.score = () => {
+  const m = monday(new Date()); m.setDate(m.getDate() + weekOffset * 7);
+  const wk = dkey(m), end = new Date(m); end.setDate(end.getDate() + 6);
+  const cur = S.scores[wk] || {};
+  const hist = Object.keys(S.scores).sort().reverse().slice(0, 12);
+  return `<div class="band"><div class="wrap"><h2>Weekly scoreboard<span class="acc">control the actions</span></h2>
+  <div class="weeknav"><button class="btn sm" data-wk="-1" type="button">Previous week</button><strong>Week of ${fmt(m)} to ${fmt(end)}</strong><button class="btn sm" data-wk="1" type="button">Next week</button>${weekOffset ? '<button class="ghost" data-wk="0" type="button">This week</button>' : ''}</div>
+  <div class="sc">${P.score.map(([k, l, t]) => { const v = cur[k] || 0; return `<div class="s"><div class="lab">${esc(l)}</div><div class="tgt">Target ${t} a week</div><div class="ctl"><button type="button" data-sc="${k}" data-d="-1" aria-label="Minus one ${esc(l)}">−</button><span class="v">${v}</span><button type="button" data-sc="${k}" data-d="1" aria-label="Plus one ${esc(l)}">+</button></div><div class="bar"><i style="width:${Math.min(100, v / t * 100)}%"></i></div></div>`; }).join('')}</div>
+  <p class="note">Fill it in Friday at 3:45. Last Friday of the month: what worked, what to drop, what to double. Every quarter: reset the plan with Claude.</p>
+  ${hist.length ? `<h3 style="margin-top:28px">Recent weeks</h3><div class="scroll"><table><thead><tr><th>Week of</th>${P.score.slice(0, 7).map(s => `<th>${esc(s[1])}</th>`).join('')}</tr></thead><tbody>${hist.map(w => { const r = S.scores[w]; const d = new Date(+w.slice(0, 4), +w.slice(5, 7) - 1, +w.slice(8)); return `<tr><td class="nw">${fmt(d)}</td>${P.score.slice(0, 7).map(s => `<td>${r[s[0]] || 0}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>` : ''}
+  </div></div>`;
+};
+V.plan = () => `<div class="band"><div class="wrap"><h1>Stop chasing. Start showing up.<span class="acc">The name Southern Maine says first.</span></h1>
+  <p class="lede">Cold emails and calls fail because a stranger asking for business reads as noise. In 2027 you become the familiar face who shows up, teaches and helps. Depth beats breadth: ten rooms every month beat fifty rooms once.</p>
+  <img class="vision" src="${esc(window.VISION_SRC || 'vision.jpg')}" alt="2027 vision board: 40 families home, 25 realtor partners, 50% from my own people, 100 leads a month, 150 events, 250 videos, 50 reviews, 24 classes"></div></div>
+  <div class="band alt"><div class="wrap"><h2>Goals<span class="acc">and the math</span></h2>
+  <div style="max-width:720px;margin-top:20px">${P.funnel.map((f, i) => `<div class="fb"><span>${esc(f[0])}</span><div class="fbar"><i class="${i === 3 ? 'g' : ''}" style="width:${(f[1] / P.funnel[0][1] * 100).toFixed(1)}%"></i><em>${f[1].toLocaleString('en-US')}</em></div></div>`).join('')}<p class="note">About 1 in 3 moves on at each step. The middle step is the lever: fast, friendly follow-up.</p></div>
+  <table class="stack"><thead><tr><th>Goal</th><th>2027 target</th><th>Checkpoint</th></tr></thead><tbody>${P.goals.map(g => `<tr><td>${esc(g[0])}</td><td>${esc(g[1])}</td><td>${esc(g[2])}</td></tr>`).join('')}</tbody></table>
+  <p class="note">2027 breakout year (40+), 2028 scale year (75+), 2029 on the statewide lists.</p></div></div>
+  <div class="band"><div class="wrap"><h2>The market<span class="acc">slow is your opening</span></h2>
+  <div class="grid">${P.market.map(m => `<div class="card"><div class="big">${esc(m[0])}</div><b>${esc(m[1])}</b><span>${esc(m[2])} · <a href="${m[3]}">source</a></span></div>`).join('')}</div>
+  <ol class="rl num" style="margin-top:24px">${P.openings.map(o => `<li><span><b>${esc(o[0])}.</b> ${esc(o[1])}</span></li>`).join('')}</ol></div></div>
+  <div class="band dark"><div class="wrap"><h2>Four pillars<span class="acc">one goal</span></h2><div class="grid">
+  <div class="card"><b>1 · In the room</b><span>GPBOR, two chambers, a referral group, Rotary, one nonprofit. Same faces every month.</span></div>
+  <div class="card"><b>2 · On the screen</b><span>TikTok and Reels daily, YouTube town guides weekly, LinkedIn for agents.</span></div>
+  <div class="card"><b>3 · With borrowers</b><span>Monthly seminar, the Buyer Club, the weekly forum with ${esc(P.cohost.split(' ')[0])}, workplace talks, veterans, your sphere.</span></div>
+  <div class="card"><b>4 · With agents</b><span>40 agents you actually see. Weekly value, Friday texts, office talks, open houses.</span></div></div></div></div>
+  <div class="band"><div class="wrap"><h2>Roadmap<span class="acc">quarter by quarter to 40</span></h2><div class="road">${P.roadmap.map(r => `<div><div class="q">${esc(r[0])}</div><div class="m">${esc(r[1])}</div><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="gate">${esc(r[3])}</div></div>`).join('')}</div>
+  <p class="note">Back-loaded on purpose. Months 1 to 4 feel quiet. Stay the course.</p></div></div>`;
+V.rooms = () => `<div class="band"><div class="wrap"><h2>Your home rooms<span class="acc">every month, no skipping</span></h2>
+  <table class="stack"><thead><tr><th>Room</th><th>How often</th><th>Your move</th></tr></thead><tbody>${P.rooms.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}${r[3] ? ` <a href="${r[3]}">Link</a>` : ''}</td></tr>`).join('')}</tbody></table>
+  <div class="cols"><div><h3>Host one a quarter</h3><ul class="rl"><li>Coffee with Derek at a local café</li><li>Homebuyer Q&amp;A night at a library</li><li>Summer client cookout</li><li>Holiday open house at the office</li></ul></div>
+  <div><h3>Every event becomes content</h3><ul class="rl"><li>15 seconds on video, posted that night</li><li>A photo with the host (with permission)</li><li>Tell Claude who you met within 24 hours</li></ul></div></div></div></div>
+  <div class="band alt"><div class="wrap"><h2>The big calendar<span class="acc">show up, be seen, post it</span></h2>
+  <table class="stack"><thead><tr><th>Month</th><th>Events</th><th>Where</th></tr></thead><tbody>${P.calendar.map(c => `<tr${MONTHS[new Date().getMonth()] === c[0].slice(0, 3) ? ' style="background:var(--cream)"' : ''}><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Months from 2026 listings; Claude confirms 2027 dates as organizers publish them.</p></div></div>`;
+let openerSet = Object.keys(P.openers)[0];
+V.talk = () => `<div class="band dark"><div class="wrap"><h2>Talking to strangers<span class="acc">a plan for the first 10 seconds</span></h2>
+  <p class="lede">Goal at every event: 3 real conversations, 3 things learned about each person. Then you can go home.</p>
+  <div class="cols"><div><h3>Walking in</h3><ol class="rl num"><li><span>Arrive in the first 15 minutes, while the room is small.</span></li><li><span>Give yourself a job: check-in, coffee, name tags.</span></li><li><span>Find someone alone, or a group of three with a gap. "Mind if I join you? I'm Derek."</span></li><li><span>Say their name back right away, and once more before you go.</span></li></ol></div>
+  <div><h3>Keep it going: FORD</h3><ul class="rl">${P.ford.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}</li>`).join('')}</ul></div></div></div></div>
+  <div class="band"><div class="wrap"><h2>Openers<span class="acc">pick the room</span></h2>
+  <div class="chips" role="group" aria-label="Where are you">${Object.keys(P.openers).map(k => `<button class="chip" type="button" data-op="${esc(k)}" aria-pressed="${k === openerSet}">${esc(k)}</button>`).join('')}</div>
+  ${P.openers[openerSet].map(o => quote(o)).join('')}
+  <div class="cols"><div><h3>Door-openers to listen for</h3><div>${P.doors.map(d => `<span class="tag">${esc(d)}</span>`).join('')}</div>${quote('If you ever want to talk it through, I\'m happy to grab a coffee. No pressure at all.', 'When you hear one, offer help, not a pitch')}</div>
+  <div><h3>Exit cleanly</h3>${P.exits.map(x => quote(x)).join('')}</div></div>
+  <p class="note">Nervous? Leave after 3 conversations. Bring a partner agent. Ask first, talk second. Be the connector: introduce people to each other.</p></div></div>
+  <div class="band alt"><div class="wrap"><h2>Introducing yourself<span class="acc">three lengths, always ready</span></h2>
+  <div class="cols">${P.intros.map(i => `<div>${quote(i[2], i[0] + ': ' + i[1])}</div>`).join('')}</div></div></div>
+  <div class="band"><div class="wrap"><h2>Scripts<span class="acc">for the moments that matter</span></h2>
+  <div class="cols">${P.scripts.map(s => `<div>${quote(s[1], s[0])}</div>`).join('')}</div>
+  <p class="note">Claude personalizes these; you send them yourself.</p></div></div>`;
+let ttSeries = 'All', ttPick = null;
+const allIdeas = () => Object.entries(T.ideas).flatMap(([s, arr]) => arr.map(x => [s, x]));
+function pickIdea() { const pool = allIdeas().filter(([s, x]) => (ttSeries === 'All' || s === ttSeries) && !S.used[s + '|' + x]); const p = pool.length ? pool : allIdeas(); const i = Math.floor(Math.random() * p.length); const h = T.hooks[Math.floor(Math.random() * T.hooks.length)]; const f = T.formats[Math.floor(Math.random() * T.formats.length)]; ttPick = [p[i][0], p[i][1], h, f[0]]; }
+V.tiktok = () => {
+  if (!ttPick) pickIdea();
+  const total = allIdeas().length, used = Object.keys(S.used).length;
+  const list = allIdeas().filter(([s]) => ttSeries === 'All' || s === ttSeries);
+  return `<div class="band"><div class="wrap"><h2>TikTok<span class="acc">1,000 followers, then go LIVE</span></h2>
+  <div class="idea"><div class="s">${esc(ttPick[0])} · ${esc(ttPick[3])}</div><div class="h">${esc(ttPick[1])}</div><div>Hook to try: <b>${esc(ttPick[2])}</b></div>
+  <div class="qrow"><button class="btn g sm" type="button" id="newidea">Give me another idea</button><button class="btn sm" type="button" id="useidea">Mark as filmed</button></div></div>
+  <p class="note">${used} of ${total} ideas filmed. ${esc(T.fairhousing)}</p></div></div>
+  <div class="band alt"><div class="wrap"><h2>Growth rules<span class="acc">what actually moves followers</span></h2>
+  <div class="grid">${T.rules.map(r => `<div class="card"><b>${esc(r[0])}</b><span>${esc(r[1])}${r[2] ? ` <a href="${r[2]}">source</a>` : ''}</span></div>`).join('')}</div>
+  <div class="cols"><div><h3>Profile setup</h3><ul class="rl">${T.profile.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
+  <div><h3>When you hit 1,000: weekly LIVE</h3><ul class="rl">${T.live.map(l => `<li><b>${esc(l[0])}:</b> ${esc(l[1])}</li>`).join('')}</ul></div></div></div></div>
+  <div class="band"><div class="wrap"><h2>Hook bank<span class="acc">${T.hooks.length} openers that stop the scroll</span></h2>
+  <ol class="ilist">${T.hooks.map((h, i) => `<li><span>${esc(h)}</span></li>`).join('')}</ol></div></div>
+  <div class="band dark"><div class="wrap"><h2>Lists, rankings and tier lists<span class="acc">people save and argue, the algorithm notices</span></h2>
+  <ol class="rl num">${T.lists.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ol></div></div>
+  <div class="band alt"><div class="wrap"><h2>Formats<span class="acc">mix them all week</span></h2>
+  <div class="grid">${T.formats.map(f => `<div class="card"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div></div></div>
+  <div class="band"><div class="wrap"><h2>Idea library<span class="acc">${total} ideas by series</span></h2>
+  <div class="chips">${['All', ...Object.keys(T.ideas)].map(s => `<button class="chip" type="button" data-tts="${esc(s)}" aria-pressed="${s === ttSeries}">${esc(s)}</button>`).join('')}</div>
+  <ul class="ilist">${list.map(([s, x]) => { const k = s + '|' + x, u = !!S.used[k]; return `<li class="${u ? 'used' : ''}"><button class="mini" role="checkbox" aria-checked="${u}" aria-label="Filmed: ${esc(x)}" data-used="${esc(k)}">${u ? '✓' : ''}</button><span>${esc(x)}${ttSeries === 'All' ? ` <small style="color:var(--slate)">· ${esc(s)}</small>` : ''}</span></li>`; }).join('')}</ul>
+  <p class="note">Every video: name and NMLS in the caption, no rate, payment, down payment amount or term unless Claude wrote the disclosure, never "free" or "guaranteed." The daily routine sends a script a day and 10 on Fridays.</p></div></div>` + ttExtra();
+};
+let fname = '';
+V.agents = () => {
+  const now = new Date(); const wn = ((weekNo(now) % 12) + 12) % 12; const val = P.value[wn];
+  const fv = P.friday[((weekNo(now) % 4) + 4) % 4];
+  const nm = fname.trim() || '[Name]';
+  return `<div class="band"><div class="wrap"><h2>This week's value<span class="acc">Week ${wn + 1} of 12: ${esc(val[0])}</span></h2>
+  <p class="lede">${esc(val[1])}</p>
+  <div class="friday" style="margin-top:22px"><h3>The Friday text</h3><label for="fn" class="note" style="display:block">Agent's first name</label><input id="fn" value="${esc(fname)}" placeholder="First name">
+  ${quote(fv.replace('[Name]', nm) + ' ' + (wn === 0 ? '' : 'P.S. ' + val[1]), 'One at a time, from your own phone')}
+  <p class="note">Only to A and B agents who already text with you. Never a blast, never automated.</p></div>
+  <h3 style="margin-top:28px">All four Friday texts</h3>${P.friday.map(f => quote(f)).join('')}</div></div>
+  <div class="band alt"><div class="wrap"><h2>The 40-agent inner circle<span class="acc">depth, not volume</span></h2>
+  <table class="stack"><thead><tr><th>Tier</th><th>Who</th><th>How many</th><th>What they get</th></tr></thead><tbody>${P.tiers.map(t => `<tr><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td>${esc(t[3])}</td></tr>`).join('')}</tbody></table>
+  <h3 style="margin-top:26px">The 12-week value rotation</h3><ol class="rl num">${P.value.map((v, i) => `<li${i === wn ? ' style="background:var(--cream)"' : ''}><span><b>${esc(v[0])}.</b> ${esc(v[1])}</span></li>`).join('')}</ol></div></div>
+  <div class="band"><div class="wrap"><h2>What wins agents<span class="acc">no cold calls</span></h2><ol class="rl num">
+  <li><span><b>Teach them.</b> "Where Do You List It?" and "Smoke Screens" become a road show: 2 office sales meetings a month. Maine agents need 21 CE hours a renewal; explore a CE partner (RESPA check). <a href="https://maine.gov/pfr/professionallicensing/professions/real-estate-commission/continuing-education">Commission</a></span></li>
+  <li><span><b>Help them win.</b> Concession plans, listing buydown flyers, the Maine Offer Desk.</span></li>
+  <li><span><b>Be at their open houses</b> on weekends with the flyer engine.</span></li>
+  <li><span><b>Be fast.</b> Same-day letters, updates before they ask, call back within the hour.</span></li>
+  <li><span><b>Show up as a person.</b> Like their listings, go to their events.</span></li>
+  <li><span><b>Five handwritten notes a day.</b> Agents keep cards; they delete emails.</span></li></ol>
+  <p class="note">RESPA: nothing of value to agents for referrals. Your coffee at normal amounts; co-marketing split fairly or boss-approved.</p></div></div>`;
+};
+V.borrowers = () => `<div class="band"><div class="wrap"><h2>First-Time Homebuyer Seminar<span class="acc">monthly, library + Zoom</span></h2>
+  <p class="lede">75 minutes, alternating Tuesday evening and Saturday morning. Everyone who registers gets a follow-up and a Buyer Club invite. Flyers say "no cost to attend." January's Financial Reset with Mary is number one.</p>
+  <table><thead><tr><th>Time</th><th>Segment</th><th>Who</th></tr></thead><tbody>${P.seminar.map(s => `<tr><td class="nw">${s[0]}</td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Library rooms to rotate: Kennebunk Free Library, McArthur (Biddeford), Dyer (Saco), Goodall (Sanford), Portland Public Library.</p></div></div>
+  <div class="band dark"><div class="wrap"><h2>Weekly forum with ${esc(P.cohost)}<span class="acc">open Zoom, 90 minutes</span></h2>
+  <p class="lede">Names: "Real Estate Real Talk," "The Maine Move," "Coffee and Contracts." Recommended Wednesday 6:30 to 8:00 pm, or 12:00 to 1:30 to stay inside 9 to 4.</p>
+  <table><thead><tr><th>Time</th><th>Segment</th><th>Who</th></tr></thead><tbody>${P.forum.map(s => `<tr><td class="nw">${s[0]}</td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join('')}</tbody></table>
+  <h3 style="margin-top:24px">12 weeks of topics</h3><ol class="rl num">${P.forumTopics.map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol>
+  <p class="note">Announce the recording, then cut 5 clips a week for TikTok and Reels. Zoom registration asks permission to email. Split costs fairly with ${esc(P.cohost.split(' ')[0])}, boss signs off, ${esc(P.cohost.split(' ')[0])} checks his brokerage's rules.</p></div></div>
+  <div class="band"><div class="wrap"><h2>More ways to reach buyers<span class="acc">without realtors in the middle</span></h2>
+  <div class="cols"><div><h3>First-Time Buyer Club</h3><p>A no-cost, 12-month "get ready to buy" club: monthly session, private Facebook group, a readiness checklist. Members who aren't ready today are your 2027 and 2028 buyers, and they bring their agent to you.</p>
+  <h3>Your sphere and past clients</h3><p>A January personal note to everyone you know, home-anniversary check-ins, one client event a year, a review ask every closing.</p></div>
+  <div><h3>Workplace Homebuying 101</h3><ul class="rl">${P.workplaces.map(w => `<li><b>${esc(w[0])}:</b> ${esc(w[1])}</li>`).join('')}</ul></div></div>
+  <div class="grid"><div class="card"><b>Veterans</b><span>Legion and VFW Q&amp;A nights, a VA video series.</span></div><div class="card"><b>Relocation buyers</b><span>YouTube town guides, "Moving to Southern Maine" posts.</span></div><div class="card"><b>Builders</b><span>New construction and renovation lending most loan officers avoid.</span></div></div>
+  <p class="note">Always: no scraping, no trigger leads, no texts or auto-calls without consent and a DNC check, no borrower financials in any AI tool.</p></div></div>`;
+V.giving = () => `<div class="band"><div class="wrap"><h2>Holidays and giving back<span class="acc">be part of the town</span></h2>
+  <table class="stack"><thead><tr><th>When</th><th>Idea</th><th>How</th></tr></thead><tbody>${P.giving.map(g => `<tr><td>${esc(g[0])}</td><td>${esc(g[1])}</td><td>${esc(g[2])}${g[3] ? ` <a href="${g[3]}">Link</a>` : ''}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Invite partner agents to co-host bins at their open houses. Film every drive and drop-off. Anything with cost: boss OK first.</p></div></div>`;
+V.first30 = () => { let done = 0, all = 0; const html = P.first30.map(([w, items], wi) => `<div><h3>${esc(w)}</h3><ul class="chk">${items.map((it, ii) => { const k = 'f30:' + wi + ':' + ii; const ok = !!S.checks[k]; all++; if (ok) done++; return `<li class="${ok ? 'ok' : ''}"><button class="box" role="checkbox" aria-checked="${ok}" aria-label="${esc(it)}" data-ck="${k}">${ok ? '✓' : ''}</button><span>${esc(it)}</span></li>`; }).join('')}</ul></div>`).join('');
+  return `<div class="band"><div class="wrap"><h2>Your first 30 days<span class="acc">January 2027 · ${done} of ${all} done</span></h2><div class="cols">${html}</div>
+  <p class="note">Every week: 10 face-to-face meetings, 3 events, 25 handwritten notes, the Friday text.</p></div></div>`; };
+V.rules = () => `<div class="band"><div class="wrap"><h2>Rules<span class="acc">never break these</span></h2><ol class="rl num">${P.rules.map(r => `<li><span>${esc(r)}</span></li>`).join('')}</ol></div></div>
+  <div class="band alt"><div class="wrap"><div class="cols"><div><h2>Boss OK<span class="acc">in January</span></h2><ol class="rl num">${P.boss.map(b => `<li><span>${esc(b)}</span></li>`).join('')}</ol></div>
+  <div><h2>New costs<span class="acc">each needs your OK</span></h2><table><tbody>${P.budget.map(b => `<tr><td>${esc(b[0])}</td><td>${esc(b[1])}</td></tr>`).join('')}</tbody></table><p class="note">Tools budget unchanged. Meta ads stay off until approved.</p></div></div></div></div>`;
+
+/* ---------- helpers for new tabs ---------- */
+const KIND = Object.fromEntries(M.kinds);
+const parseD = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+const t12 = s => { if (!s) return ''; let h = +s.slice(0, 2); const m = s.slice(3, 5); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + m + ' ' + ap; };
+const FOOT_FB = '\n\nDerek Smith, Loan Officer | NMLS 2810853\nBaxter Mortgage, LLC | Company NMLS 2752768\n75 Portland Road, Kennebunk, ME 04043\nEqual Housing Opportunity';
+const FOOT_IG = '\n\nDerek Smith, Loan Officer | NMLS 2810853\nBaxter Mortgage, LLC | Company NMLS 2752768\nEqual Housing Opportunity\n\n';
+const FOOT_LI = '\n\nDerek Smith, Loan Officer, NMLS 2810853 | Baxter Mortgage, LLC, NMLS 2752768 | Equal Housing Opportunity';
+const str = v => typeof v === 'string' ? v : '';
+function itemsOn(k, withWeekly) {
+  const d = parseD(k), out = [];
+  M.fixed.forEach(f => { if (f[0] === k) out.push({title: f[1], kind: f[2], notes: f[3], fixed: 1}); });
+  (window.ENGINE_EVENTS || []).forEach(e => { if (e && e.date === k) out.push({title: str(e.title), kind: str(e.kind) || 'event', start: str(e.start), end: str(e.end), where: str(e.where), notes: str(e.notes), fixed: 1}); });
+  EV.filter(e => e.date === k).sort((a, b) => str(a.start).localeCompare(str(b.start))).forEach(e => out.push(e));
+  CV.filter(c => c.date === k).forEach(c => out.push({title: 'Door hangers: ' + (+c.count || 0) + ' · ' + str(c.zone), kind: 'canvass', log: 1, id: c.id}));
+  if (withWeekly && d >= new Date(2027, 0, 4)) M.weekly.forEach(w => { if (w[0] === d.getDay()) out.push({title: w[1], kind: w[2], weekly: 1}); });
+  return out;
+}
+function upcoming(n) {
+  const out = [], d = new Date(); d.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 60 && out.length < n; i++) { const k = dkey(d); itemsOn(k, false).filter(x => !x.log).forEach(x => out.push([k, x])); d.setDate(d.getDate() + 1); }
+  return out.slice(0, n);
+}
+const hungTotal = () => CV.reduce((a, c) => a + (+c.count || 0), 0);
+function dayOfYear(d) { return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); }
+let postOff = 0;
+function postsFor(d) {
+  const k = dkey(d), f = FEED[k] || {};
+  const mk = {lim: str(f.li_market), lif: str(f.li_fed)};
+  if (f.fb || f.ig || f.li || f.tt) return Object.assign({fresh: true, k, title: str(f.title) || 'Today\'s posts', fmt: str(f.format), fb: str(f.fb), ig: str(f.ig), li: str(f.li), tt: str(f.tt), img: str(f.img), note: str(f.note)}, mk);
+  const b = M.bank[((dayOfYear(d) % M.bank.length) + M.bank.length) % M.bank.length];
+  return Object.assign({fresh: false, k, title: b.t, fmt: b.f, fb: b.fb + FOOT_FB, ig: b.ig + FOOT_IG + M.tags, li: b.li + FOOT_LI, tt: '', img: '', note: ''}, mk);
+}
+const canDl = () => !!downloads || !!window.ENGINE_ENC;
+async function offer(filename, data, btn) {
+  if (!downloads) {
+    if (!window.ENGINE_ENC) return;
+    const type = filename.endsWith('.ics') ? 'text/calendar' : filename.endsWith('.png') ? 'image/png' : 'text/plain';
+    const blob = data instanceof Blob ? data : new Blob([data], {type: type + ';charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    if (btn) { btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = btn.dataset.label; }, 1800); }
+    return;
+  }
+  try { await downloads.save({filename, data}); if (btn) { btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = btn.dataset.label; }, 1800); } }
+  catch (e) { if (btn) btn.textContent = e && e.code === 'declined' ? btn.dataset.label : 'Couldn\'t save'; }
+}
+
+/* ---------- Today's posts ---------- */
+V.posts = () => {
+  const d = new Date(); d.setDate(d.getDate() + postOff);
+  const p = postsFor(d);
+  const freshDays = Object.keys(FEED).sort().reverse().slice(0, 14);
+  const imgOk = p.img && (p.img.startsWith('https://') || p.img.startsWith('/_blob/') || (window.ENGINE_ENC && /^feed\/[\w.-]+\.png$/.test(p.img)));
+  return `<div class="band"><div class="wrap">
+  <div class="weeknav" style="margin:0 0 14px"><button class="btn sm" type="button" data-pd="-1">Previous day</button><strong>${DAYS[d.getDay()]}, ${fmt(d)}</strong><button class="btn sm" type="button" data-pd="1">Next day</button>${postOff ? '<button class="ghost" type="button" data-pd="0">Today</button>' : ''}</div>
+  <h2>${esc(p.title)}<span class="acc">${p.fresh ? 'Fresh today, written by Claude' : 'From your ready-to-post bank'}${p.fmt ? ' · ' + esc(p.fmt) : ''}</span></h2>
+  <p class="lede">${p.fresh ? 'New posts land here every morning. Copy, paste, post.' : 'Fresh posts for this day haven\'t landed yet, so here\'s a ready one from your bank. It rotates every day.'}</p>
+  <div class="qrow" style="justify-content:flex-start">${canDl() ? `<button class="btn g sm" type="button" id="dlpack" data-label="Download all posts (.txt)">Download all posts (.txt)</button>${imgOk ? '<button class="btn sm" type="button" id="dlimg" data-label="Download graphic">Download graphic</button>' : ''}` : ''}</div>
+  ${imgOk ? `<img class="postimg" src="${esc(p.img)}" alt="Today's graphic">` : ''}
+  <div class="cols">
+  <div class="post p-fb"><div class="pl">Facebook</div>${quote(p.fb)}</div>
+  <div class="post p-ig"><div class="pl">Instagram</div>${quote(p.ig)}</div>
+  ${p.lif ? `<div class="post p-li mk"><div class="pl">LinkedIn: Fed update</div>${quote(p.lif)}</div>` : ''}
+  ${p.lim ? `<div class="post p-li mk"><div class="pl">LinkedIn: market update</div>${quote(p.lim)}</div>` : ''}
+  <div class="post p-li"><div class="pl">LinkedIn${p.lim || p.lif ? ': everyday post' : ''}</div>${quote(p.li)}</div>
+  ${p.tt ? `<div class="post p-tt"><div class="pl">TikTok + Reels script</div>${quote(p.tt)}</div>` : `<div class="post p-tt"><div class="pl">TikTok + Reels</div><p>Today's video script comes from the TikTok tab: hit "Give me another idea," or use the script Claude sends in the morning.</p><a class="btn sm" href="#tiktok" style="display:inline-flex;align-items:center;text-decoration:none">Open TikTok</a></div>`}
+  </div>
+  ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+  <p class="note">You post it yourself. Every caption keeps both NMLS numbers and Equal Housing Opportunity. Nothing here posts automatically.</p></div></div>
+  <div class="band alt"><div class="wrap"><h2>Recent fresh posts<span class="acc">the last two weeks</span></h2>
+  ${freshDays.length ? `<ul class="rl">${freshDays.map(k => `<li><button class="linkbtn" type="button" data-pk="${k}">${fmt(parseD(k))}: ${esc(str(FEED[k].title) || 'Posts')}</button></li>`).join('')}</ul>` : '<p class="note">None yet. The first fresh set arrives with tomorrow morning\'s run.</p>'}
+  <h3 style="margin-top:26px">Your ready-to-post bank</h3><ul class="rl">${M.bank.map(b => `<li><b>${esc(b.t)}</b> <span class="tag">${esc(b.f)}</span></li>`).join('')}</ul></div></div>`;
+};
+
+/* ---------- Live calendar ---------- */
+let calM = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+let calSel = dkey(new Date()), editId = null, showWeekly = true;
+V.calendar = () => {
+  const y = calM.getFullYear(), m = calM.getMonth();
+  const first = new Date(y, m, 1), start = new Date(first); start.setDate(1 - first.getDay());
+  const today = dkey(new Date());
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i); const k = dkey(d);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const its = itemsOn(k, showWeekly);
+    cells += `<button type="button" class="cell${d.getMonth() !== m ? ' out' : ''}${k === today ? ' today' : ''}${k === calSel ? ' sel' : ''}" data-day="${k}" aria-label="${fmt(d)}, ${its.length} items"><span class="dn">${d.getDate()}</span>${its.slice(0, 3).map(x => `<span class="ev k-${esc(x.kind || 'other')}${x.weekly ? ' wk' : ''}">${x.start ? t12(x.start).replace(':00', '').replace(' ', '') + ' ' : ''}${esc(x.title)}</span>`).join('')}${its.length > 3 ? `<span class="more">+${its.length - 3} more</span>` : ''}</button>`;
+  }
+  const sel = parseD(calSel), selItems = itemsOn(calSel, showWeekly);
+  const ed = editId ? EV.find(e => e.id === editId) : null;
+  const v = ed || {date: calSel, kind: 'openhouse'};
+  const up = upcoming(8);
+  return `<div class="band"><div class="wrap">
+  <h2>Live calendar<span class="acc">open houses, events, door hangers</span></h2>
+  <p class="lede">Add your weekend open houses and anything else here. ${window.ENGINE_ENC ? 'What you add here saves on this device. Want something on every device? Tell Claude in chat ("add open house Saturday 11 to 1 at 12 Main St") and it shows up everywhere.' : 'It saves to your account, so your phone and computer show the same thing.'}</p>
+  <div class="calbar"><button class="btn sm" type="button" data-cm="-1" aria-label="Previous month">‹ Prev</button><strong class="calt">${['January','February','March','April','May','June','July','August','September','October','November','December'][m]} ${y}</strong><button class="btn sm" type="button" data-cm="1" aria-label="Next month">Next ›</button><button class="ghost" type="button" data-cm="0">Today</button>
+  <label class="tog"><input type="checkbox" id="wkt" ${showWeekly ? 'checked' : ''}> Weekly rhythm</label>${canDl() ? '<button class="ghost" type="button" id="dlics" data-label="Add to my phone calendar (.ics)">Add to my phone calendar (.ics)</button>' : ''}</div>
+  <div class="cal" role="grid"><div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>${cells}</div>
+  <div class="legend">${M.kinds.map(([k, l]) => `<span><i class="k-${k}"></i>${l}</span>`).join('')}</div>
+  <div class="cols">
+  <div><h3>${DAYS[sel.getDay()]}, ${fmt(sel)}</h3>
+  ${selItems.length ? `<ul class="agenda">${selItems.map(x => `<li class="k-${esc(x.kind || 'other')}"><div><b>${esc(x.title)}</b><span>${x.start ? t12(x.start) + (x.end ? ' to ' + t12(x.end) : '') + ' · ' : ''}${esc(KIND[x.kind] || 'Plan')}${x.where ? ' · ' + esc(x.where) : ''}</span>${x.notes ? `<span>${esc(x.notes)}</span>` : ''}</div>${x.id && !x.log ? `<div class="acts"><button class="ghost" type="button" data-edit="${esc(x.id)}">Edit</button><button class="ghost" type="button" data-del="${esc(x.id)}">Delete</button></div>` : ''}</li>`).join('')}</ul>` : '<p class="note">Nothing on this day yet.</p>'}
+  <h3 style="margin-top:26px">Coming up</h3>
+  ${up.length ? `<ul class="agenda">${up.map(([k, x]) => `<li class="k-${esc(x.kind || 'other')}"><div><b>${fmt(parseD(k))} · ${esc(x.title)}</b><span>${x.start ? t12(x.start) + ' · ' : ''}${esc(KIND[x.kind] || 'Plan')}${x.where ? ' · ' + esc(x.where) : ''}</span></div></li>`).join('')}</ul>` : '<p class="note">Nothing in the next 60 days. Add your first open house.</p>'}
+  </div>
+  <form class="evf" id="evf"><h3>${ed ? 'Edit this item' : 'Add to the calendar'}</h3>
+  <label>What<select name="kind">${M.kinds.map(([k, l]) => `<option value="${k}"${v.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+  <label>Title<input name="title" required value="${esc(str(v.title))}" placeholder="Open house, 12 Main St, Saco"></label>
+  <div class="two"><label>Date<input name="date" type="date" required value="${esc(str(v.date))}"></label><label>Agent / host<input name="who" value="${esc(str(v.who))}" placeholder="Listing agent"></label></div>
+  <div class="two"><label>Starts<input name="start" type="time" value="${esc(str(v.start))}"></label><label>Ends<input name="end" type="time" value="${esc(str(v.end))}"></label></div>
+  <label>Where<input name="where" value="${esc(str(v.where))}" placeholder="Address or town"></label>
+  <label>Notes<textarea name="notes" rows="3" placeholder="Flyer done? Door hangers around it? Bring the sign-in sheet.">${esc(str(v.notes))}</textarea></label>
+  <div class="qrow" style="justify-content:flex-start"><button class="btn g" type="submit">${ed ? 'Save changes' : 'Add it'}</button>${ed ? '<button class="ghost" type="button" id="evcancel" style="height:52px">Cancel</button>' : ''}</div>
+  <p class="note">Open house checklist: flyer from the open house engine, agent's OK on photos, 50 to 100 door hangers on the streets around it, film 15 seconds.</p></form>
+  </div></div></div>`;
+};
+
+/* ---------- Door hangers + canvassing ---------- */
+let cvZone = M.zones[0][1];
+V.canvass = () => {
+  const hung = hungTotal(), onHand = +CFG.hangers || 0;
+  const now = new Date(), mk = dkey(now).slice(0, 7);
+  const month = CV.filter(c => str(c.date).startsWith(mk)).reduce((a, c) => a + (+c.count || 0), 0);
+  const talks = CV.reduce((a, c) => a + (+c.talks || 0), 0);
+  const left = Math.max(0, onHand - hung);
+  const pct = onHand ? Math.min(100, hung / onHand * 100) : 0;
+  const logs = CV.slice().sort((a, b) => str(b.date).localeCompare(str(a.date)));
+  const zoneNames = [...M.zones.map(z => z[1]), 'Around an open house', 'Other'];
+  const byZone = z => CV.filter(c => c.zone === z).reduce((a, c) => a + (+c.count || 0), 0);
+  const dk = dkey(now);
+  return `<div class="band"><div class="wrap"><h2>Door hangers<span class="acc">get them on doors, then follow up</span></h2>
+  <div class="grid stats"><div class="card"><div class="big">${hung.toLocaleString('en-US')}</div><b>Hung so far</b><span>${month.toLocaleString('en-US')} this month</span></div>
+  <div class="card"><div class="big">${left.toLocaleString('en-US')}</div><b>Left to hang</b><span><label for="onhand">Hangers you started with</label> <input id="onhand" class="small" type="number" min="0" inputmode="numeric" value="${onHand || ''}" placeholder="1000"></span></div>
+  <div class="card"><div class="big">${talks}</div><b>Doorstep conversations</b><span>${CV.length} ${CV.length === 1 ? 'outing' : 'outings'} logged</span></div></div>
+  ${onHand ? `<div class="bar big"><i style="width:${pct.toFixed(1)}%"></i></div><p class="note">${pct.toFixed(0)}% of your stack is on doors.</p>` : ''}
+  <form class="evf wide" id="cvf"><h3>Log an outing</h3>
+  <div class="two"><label>Date<input name="date" type="date" required value="${dk}"></label><label>Hangers hung<input name="count" type="number" min="0" inputmode="numeric" required placeholder="200"></label></div>
+  <label>Zone<select name="zone">${zoneNames.map(z => `<option${z === cvZone ? ' selected' : ''}>${esc(z)}</option>`).join('')}</select></label>
+  <div class="two"><label>Streets<input name="streets" placeholder="Ferry Rd, Bayview Rd, Seaside Ave"></label><label>Conversations<input name="talks" type="number" min="0" inputmode="numeric" placeholder="3"></label></div>
+  <label>Notes (no homeowner details)<input name="notes" placeholder="Second pass in 3 weeks. Two no-soliciting signs on Bayview."></label>
+  <div class="qrow" style="justify-content:flex-start"><button class="btn g" type="submit">Log it</button></div><p class="note">Each outing shows up on your calendar too.</p></form>
+  ${logs.length ? `<h3 style="margin-top:26px">Your outings</h3><table class="stack"><thead><tr><th>Date</th><th>Zone</th><th>Streets</th><th>Hung</th><th>Talks</th><th></th></tr></thead><tbody>${logs.map(c => `<tr><td>${fmt(parseD(str(c.date)))}</td><td>${esc(str(c.zone))}</td><td>${esc(str(c.streets))}${c.notes ? `<br><small>${esc(str(c.notes))}</small>` : ''}</td><td>${+c.count || 0}</td><td>${+c.talks || 0}</td><td><button class="ghost" type="button" data-cvdel="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table>` : ''}
+  </div></div>
+  <div class="band alt"><div class="wrap"><h2>Where to hang<span class="acc">ranked zones, from your neighborhood research</span></h2>
+  <table class="stack"><thead><tr><th>#</th><th>Zone</th><th>Why</th><th>Plan</th><th>Hung</th></tr></thead><tbody>${M.zones.map(z => `<tr><td>${z[0]}</td><td>${esc(z[1])}</td><td>${esc(z[2])}</td><td>${esc(z[3])}</td><td>${byZone(z[1])}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Street names are a starting point. Before each outing, open Google Maps and pick a loop of side streets with homes close together.</p></div></div>
+  <div class="band"><div class="wrap"><div class="cols"><div><h2>How to run it<span class="acc">a steady weekend habit</span></h2><ul class="rl">${M.canvassPlan.map(p => `<li><b>${esc(p[0])}:</b> ${esc(p[1])}</li>`).join('')}</ul></div>
+  <div><h2>Before you leave<span class="acc">tick it off</span></h2><ul class="chk">${M.canvassGear.map((g, i) => { const k = dk + ':gear' + i, ok = !!S.checks[k]; return `<li class="${ok ? 'ok' : ''}"><button class="box" role="checkbox" aria-checked="${ok}" aria-label="${esc(g)}" data-ck="${k}">${ok ? '✓' : ''}</button><span>${esc(g)}</span></li>`; }).join('')}</ul></div></div></div></div>
+  <div class="band dark"><div class="wrap"><h2>On the doorstep<span class="acc">warm, quick, no pitch</span></h2>
+  <div class="cols">${M.canvassScripts.map(s => `<div>${quote(s[1], s[0])}</div>`).join('')}</div></div></div>
+  <div class="band"><div class="wrap"><h2>Rules<span class="acc">read these once, follow them always</span></h2><ol class="rl num">${M.canvassRules.map(r => `<li><span>${esc(r)}</span></li>`).join('')}</ol></div></div>`;
+};
+
+/* ---------- Instagram DMs to agents ---------- */
+let dmCat = Object.keys(M.dms)[0]; const FILL = {name: '', town: '', street: ''};
+function fill(t) { return t.replace(/\[Name\]/g, FILL.name.trim() || '[Name]').replace(/\[town\]/g, FILL.town.trim() || '[town]').replace(/\[street\]/g, FILL.street.trim() || '[street]'); }
+V.dms = () => `<div class="band"><div class="wrap"><h2>Agent coffee DMs<span class="acc">warm, a little funny, never salesy</span></h2>
+  <p class="lede">Type the agent's name and it drops into every message. Copy, open Instagram, paste, tweak one detail so it sounds like you.</p>
+  <div class="fills"><label>Agent's first name<input data-fill="name" id="fill-name" value="${esc(FILL.name)}" placeholder="First name"></label><label>Town<input data-fill="town" id="fill-town" value="${esc(FILL.town)}" placeholder="Saco"></label><label>Listing street<input data-fill="street" id="fill-street" value="${esc(FILL.street)}" placeholder="Ferry Rd"></label></div>
+  <div class="chips" role="group" aria-label="Kind of message">${Object.keys(M.dms).map(k => `<button class="chip" type="button" data-dm="${esc(k)}" aria-pressed="${k === dmCat}">${esc(k)}</button>`).join('')}</div>
+  <div class="cols">${M.dms[dmCat].map(t => `<div>${quote(fill(t))}</div>`).join('')}</div></div></div>
+  <div class="band alt"><div class="wrap"><h2>How to DM so they answer<span class="acc">8 rules</span></h2>
+  <div class="grid">${M.dmRules.map(r => `<div class="card"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div></div></div>`;
+
+/* ---------- TikTok extras ---------- */
+const ttExtra = () => `<div class="band dark"><div class="wrap"><h2>Your posting week<span class="acc">one series a day, so it never feels random</span></h2>
+  <table class="stack"><thead><tr><th>Day</th><th>Series</th><th>How</th></tr></thead><tbody>${M.weekPlan.map(w => `<tr${DAYS[new Date().getDay()] === w[0] ? ' style="background:#24303f"' : ''}><td>${w[0]}</td><td>${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="band"><div class="wrap"><h2>More lists and tier lists<span class="acc">Maine-only, built to be saved and argued about</span></h2>
+  <ol class="rl num">${M.moreLists.map(l => `<li><span>${esc(l)}</span></li>`).join('')}</ol></div></div>
+  <div class="band alt"><div class="wrap"><div class="cols"><div><h2>Captions that grow<span class="acc">pick one per video</span></h2><ul class="rl">${M.captionFormulas.map(c => `<li><b>${esc(c[0])}:</b> ${esc(c[1])}</li>`).join('')}</ul></div>
+  <div><h2>Batch filming<span class="acc">5 videos in an hour</span></h2><ol class="rl num">${M.batch.map(b => `<li><span>${esc(b)}</span></li>`).join('')}</ol></div></div>
+  <h3 style="margin-top:28px">Sunday check: what to look at</h3><div class="grid">${M.metrics.map(m => `<div class="card"><b>${esc(m[0])}</b><span>${esc(m[1])}</span></div>`).join('')}</div></div></div>`;
+
+function ics() {
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Baxter 2027 Engine//EN','CALSCALE:GREGORIAN'];
+  const clean = v => String(v || '').replace(/[\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const all = EV.map(e => [e.id, e.date, e.start, e.end, e.title, e.where, e.notes]).concat(M.fixed.map((f, i) => ['fixed' + i, f[0], '', '', f[1], '', f[3]]));
+  all.forEach(([id, d, s, en, t, w, n]) => { if (!d) return; const dd = String(d).replace(/-/g, '');
+    L.push('BEGIN:VEVENT', 'UID:' + id + '@baxter2027', 'DTSTAMP:' + stamp);
+    if (s) { L.push('DTSTART:' + dd + 'T' + s.replace(':', '') + '00'); L.push('DTEND:' + dd + 'T' + (en || s).replace(':', '') + '00'); }
+    else { const nx = parseD(d); nx.setDate(nx.getDate() + 1); L.push('DTSTART;VALUE=DATE:' + dd, 'DTEND;VALUE=DATE:' + dkey(nx).replace(/-/g, '')); }
+    L.push('SUMMARY:' + clean(t)); if (w) L.push('LOCATION:' + clean(w)); if (n) L.push('DESCRIPTION:' + clean(n)); L.push('END:VEVENT'); });
+  L.push('END:VCALENDAR'); return L.join('\r\n');
+}
+
+let current = 'today';
+function render() { const el = document.getElementById('v-' + current); if (!el) return; qid = 0; el.innerHTML = V[current](); }
+function route() {
+  const h = location.hash.slice(1); current = V[h] ? h : 'today';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + current));
+  document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.k === current) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({block: 'nearest', inline: 'nearest'}); } else a.removeAttribute('aria-current'); });
+  render();
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+
+/* interactions */
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-ck]'); if (c) { const k = c.dataset.ck; if (S.checks[k]) delete S.checks[k]; else S.checks[k] = 1; save(); render(); return; }
+  const s = e.target.closest('[data-sc]'); if (s) { const m = monday(new Date()); m.setDate(m.getDate() + weekOffset * 7); const wk = dkey(m); S.scores[wk] = S.scores[wk] || {}; S.scores[wk][s.dataset.sc] = Math.max(0, (S.scores[wk][s.dataset.sc] || 0) + +s.dataset.d); save(); render(); return; }
+  const w = e.target.closest('[data-wk]'); if (w) { weekOffset = w.dataset.wk === '0' ? 0 : weekOffset + +w.dataset.wk; render(); return; }
+  const o = e.target.closest('[data-op]'); if (o) { openerSet = o.dataset.op; render(); return; }
+  const t = e.target.closest('[data-tts]'); if (t) { ttSeries = t.dataset.tts; pickIdea(); render(); return; }
+  const u = e.target.closest('[data-used]'); if (u) { const k = u.dataset.used; if (S.used[k]) delete S.used[k]; else S.used[k] = 1; save(); render(); return; }
+  if (e.target.id === 'newidea') { pickIdea(); render(); return; }
+  const pd = e.target.closest('[data-pd]'); if (pd) { postOff = pd.dataset.pd === '0' ? 0 : postOff + +pd.dataset.pd; render(); return; }
+  const pk = e.target.closest('[data-pk]'); if (pk) { const d = parseD(pk.dataset.pk), t = new Date(); t.setHours(0, 0, 0, 0); postOff = Math.round((d - t) / 864e5); render(); window.scrollTo(0, 0); return; }
+  const cm = e.target.closest('[data-cm]'); if (cm) { if (cm.dataset.cm === '0') { const d = new Date(); calM = new Date(d.getFullYear(), d.getMonth(), 1); calSel = dkey(d); } else calM = new Date(calM.getFullYear(), calM.getMonth() + +cm.dataset.cm, 1); render(); return; }
+  const dy = e.target.closest('[data-day]'); if (dy) { calSel = dy.dataset.day; editId = null; render(); const f = document.getElementById('evf'); if (f && window.innerWidth < 900) f.previousElementSibling.scrollIntoView({block: 'start'}); return; }
+  const ed = e.target.closest('[data-edit]'); if (ed) { editId = ed.dataset.edit; render(); document.getElementById('evf').scrollIntoView({block: 'start'}); return; }
+  const dl = e.target.closest('[data-del]'); if (dl) { const ev = EV.find(x => x.id === dl.dataset.del); if (dl.dataset.sure) { delItem('events', dl.dataset.del); if (editId === dl.dataset.del) editId = null; } else { dl.dataset.sure = '1'; dl.textContent = 'Tap again to delete'; } return; }
+  const cd = e.target.closest('[data-cvdel]'); if (cd) { if (cd.dataset.sure) delItem('canvass', cd.dataset.cvdel); else { cd.dataset.sure = '1'; cd.textContent = 'Tap again'; } return; }
+  if (e.target.id === 'evcancel') { editId = null; render(); return; }
+  const dmb = e.target.closest('[data-dm]'); if (dmb) { dmCat = dmb.dataset.dm; render(); return; }
+  if (e.target.id === 'dlpack') { const d = new Date(); d.setDate(d.getDate() + postOff); const p = postsFor(d); offer('posts-' + p.k + '.txt', [p.title, '', '=== FACEBOOK ===', p.fb, '', '=== INSTAGRAM ===', p.ig, '', '=== LINKEDIN ===', p.li, p.lif ? '\n=== LINKEDIN: FED UPDATE ===\n' + p.lif : '', p.lim ? '\n=== LINKEDIN: MARKET UPDATE ===\n' + p.lim : '', p.tt ? '\n=== TIKTOK + REELS ===\n' + p.tt : ''].join('\n'), e.target); return; }
+  if (e.target.id === 'dlimg') { const d = new Date(); d.setDate(d.getDate() + postOff); const p = postsFor(d); fetch(p.img).then(r => r.blob()).then(b => offer('graphic-' + p.k + '.png', b, e.target)).catch(() => { e.target.textContent = 'Couldn\'t load it'; }); return; }
+  if (e.target.id === 'dlics') { offer('derek-2027-calendar.ics', ics(), e.target); return; }
+  if (e.target.id === 'useidea') { S.used[ttPick[0] + '|' + ttPick[1]] = 1; save(); pickIdea(); render(); return; }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id === 'evf') { e.preventDefault(); const f = new FormData(e.target); const o = {}; ['kind','title','date','start','end','where','who','notes'].forEach(k => { o[k] = String(f.get(k) || '').trim(); }); if (!o.title || !o.date) return; o.t = Date.now(); const id = editId || newId('e'); calSel = o.date; const d = parseD(o.date); calM = new Date(d.getFullYear(), d.getMonth(), 1); editId = null; await putItem('events', id, o); render(); }
+  if (e.target.id === 'cvf') { e.preventDefault(); const f = new FormData(e.target); const o = {date: String(f.get('date')), count: Math.max(0, parseInt(f.get('count'), 10) || 0), zone: String(f.get('zone')), streets: String(f.get('streets') || '').trim(), talks: Math.max(0, parseInt(f.get('talks'), 10) || 0), notes: String(f.get('notes') || '').trim(), t: Date.now()}; cvZone = o.zone; await putItem('canvass', newId('c'), o); render(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'wkt') { showWeekly = e.target.checked; render(); }
+  if (e.target.id === 'onhand') { const n = Math.max(0, parseInt(e.target.value, 10) || 0); putCfg({hangers: n}).then(() => render()); }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.fill) { FILL[e.target.dataset.fill] = e.target.value; const id = e.target.id, pos = e.target.selectionStart; render(); const f = document.getElementById(id); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (err) {} } return; }
+  if (e.target.dataset.win !== undefined) { const dk = dkey(new Date()); S.wins[dk] = S.wins[dk] || ['', '', '']; S.wins[dk][+e.target.dataset.win] = e.target.value; save(); }
+  if (e.target.id === 'fn') { fname = e.target.value; const pos = e.target.selectionStart; render(); const f = document.getElementById('fn'); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch (err) {} } }
+});
+setInterval(() => { if (current === 'today' && !document.activeElement.matches('input')) render(); }, 60000);
+route();
+};
+</script>
+<script>
+/* lock: hashed password here; on the GitHub site the password also decrypts the content */
+(function () {
+const HASH = 'db05e13e978837fbf22dc5de4095327c733daf907ca2d18c9d8a58aa5fdeb46c';
+const ENC = !!window.ENGINE_ENC, $ = id => document.getElementById(id);
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u => { const a = new Uint8Array(u); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+const err = t => { $('err').textContent = t; };
+let KEY = null, timer = null;
+async function sha(s) { if (window.crypto && crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } return null; }
+function show() { document.body.classList.remove('locked'); $('lock').style.display = 'none'; window.bootEngine(); }
+async function openBox(name) {
+  const r = await fetch(name + '?t=' + Date.now(), {cache: 'no-store'}).catch(() => caches.match(name));
+  if (!r || !r.ok) throw new Error('net');
+  const j = await r.json();
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64d(j.i)}, KEY, b64d(j.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function loadFeed() {
+  try { const f = await openBox('feed.enc'); window.ENGINE_EVENTS = f.events || []; window.ENGINE_BUILT = f.built || ''; if (window.engineSetFeed) window.engineSetFeed(f.feed || {}); else window.ENGINE_FEED = f.feed || {}; } catch (e) {}
+}
+async function encOpen(raw, remember) {
+  KEY = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const d = await openBox('data.enc');
+  window.PLAN = d.plan; window.TT = d.tt; window.MORE = d.more; window.VISION_SRC = d.vision;
+  await loadFeed();
+  try { const k = b64e(raw); sessionStorage.setItem('b27k', k); if (remember) localStorage.setItem('b27k', k); } catch (e) {}
+  show();
+  if (!timer) { timer = setInterval(loadFeed, 30 * 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadFeed(); }); }
+}
+async function keyFrom(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({name: 'PBKDF2', salt: b64d(window.ENGINE_SALT), iterations: 250000, hash: 'SHA-256'}, base, 256);
+}
+if (ENC) {
+  $('remw').hidden = false;
+  let saved = null; try { saved = sessionStorage.getItem('b27k') || localStorage.getItem('b27k'); } catch (e) {}
+  if (saved) encOpen(b64d(saved), !!localStorage.getItem('b27k')).catch(e => { if (e.message !== 'net') { try { sessionStorage.removeItem('b27k'); localStorage.removeItem('b27k'); } catch (x) {} } else err('Can\'t reach the site. Check your signal and try again.'); });
+} else { try { if (sessionStorage.getItem('b27') === '1') show(); } catch (e) {} }
+$('lockf').addEventListener('submit', async e => {
+  e.preventDefault(); const v = $('pw').value.trim(); err('');
+  if (ENC) {
+    if (!(window.crypto && crypto.subtle)) { err('This browser can\'t unlock it. Try Safari or Chrome.'); return; }
+    $('lockf').querySelector('button').textContent = 'Opening...';
+    try { await encOpen(await keyFrom(v), $('rem').checked); }
+    catch (x) { err(x.message === 'net' ? 'Can\'t reach the site. Check your signal and try again.' : 'That password didn\'t match. Try again.'); }
+    $('lockf').querySelector('button').textContent = 'Unlock';
+    return;
+  }
+  const h = await sha(v);
+  if (h === HASH) { try { sessionStorage.setItem('b27', '1'); } catch (x) {} show(); }
+  else err('That password didn\'t match. Try again.');
+});
+$('lockbtn').addEventListener('click', () => { try { sessionStorage.removeItem('b27'); sessionStorage.removeItem('b27k'); localStorage.removeItem('b27k'); } catch (e) {} location.reload(); });
+})();
+</script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body></html>
