@@ -247,6 +247,10 @@ tbody tr:hover{background:rgba(58,134,255,.06)}
 .chk li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .chk li.ok span{text-decoration:line-through;color:var(--dim)}
 .sync{font-size:12.5px;color:var(--muted)}
+.databar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px max(5vw,16px);background:rgba(58,134,255,.12);border-bottom:1px solid var(--line2);font-size:14.5px;line-height:1.45;color:var(--text)}
+.databar p{margin:0;flex:1 1 320px}.databar b{color:#fff}.databar .acts{display:flex;flex-wrap:wrap;gap:8px}
+.databar a.ghost{display:inline-flex;align-items:center;text-decoration:none}
+.databar .ok{color:var(--mint);font-weight:600}
 .srcs{display:grid;gap:8px;margin-top:10px}
 .srcs a{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:#fff;font-weight:700;transition:transform .25s var(--ease),border-color .25s}
 .srcs a:hover{transform:translateX(4px);border-color:var(--line2)}
@@ -397,6 +401,7 @@ tr.st-pipeline td{color:var(--muted)}
 
 <div id="app">
 <header class="top"><img src="logo-white.png" alt="Baxter Mortgage"><div class="toprt"><span class="plate">2027 Engine · Derek Smith</span><span class="sync" id="sync" role="status"></span><button class="btn g sm" id="installbtn" type="button" hidden>Install as app</button><button class="ghost" id="lockbtn" type="button">Lock</button></div></header>
+<div class="databar" id="databar" role="region" aria-label="Your progress" hidden></div>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 <main id="views"></main>
 <footer><div>Derek Smith, Loan Officer | NMLS #2810853 · Baxter Mortgage, LLC | Company NMLS #2752768<br>75 Portland Road, Kennebunk, ME 04043 · Equal Housing Opportunity · Private planning tool, not an advertisement</div><img src="eho-light.png" alt="Equal Housing Opportunity"></footer>
@@ -489,8 +494,11 @@ let downloads = null;
     startShared();
     if (!user) return;
     uid = await user.id(); if (!uid) return;
-    const snap = await db.collection('data/users/' + uid).doc('state').get();
-    if (snap.exists) { const d = snap.data(); if (d.t > (S.t || 0)) { S = Object.assign({checks:{},scores:{},used:{},wins:{}}, JSON.parse(d.json)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (!shared) loadLocal(); refresh(); } }
+    /* live: whatever you change on one device shows up on the other, even with both open */
+    const adopt = d => { if (!d || !(d.t > (S.t || 0))) return; try { S = Object.assign({checks:{},scores:{},used:{},wins:{}}, JSON.parse(d.json)); } catch (x) { return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (x) {} if (!shared) loadLocal(); refresh(); };
+    const ref = db.collection('data/users/' + uid).doc('state');
+    ref.onSnapshot(snap => { if (snap.exists) adopt(snap.data()); }, () => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ref.get().then(snap => { if (snap.exists) adopt(snap.data()); }).catch(() => {}); });
   } catch (e) { syncEl.textContent = 'Saved on this device'; }
 })();
 
@@ -834,6 +842,38 @@ async function offer(filename, data, btn) {
   }
   try { await downloads.save({filename, data}); if (btn) { btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = btn.dataset.label; }, 1800); } }
   catch (e) { if (btn) btn.textContent = e && e.code === 'declined' ? btn.dataset.label : 'Couldn\'t save'; }
+}
+
+/* ---------- move all your progress between the GitHub site and the synced app ---------- */
+var SYNCED_URL = 'https://claude.ai/artifact/CWPdqCaQePbnkr3GHyB8bb';
+const toMap = rows => { const o = {}; rows.forEach(r => { const c = Object.assign({}, r); delete c.id; o[r.id] = c; }); return o; };
+function allData() { return {kind: 'baxter2027-all', v: 1, made: new Date().toISOString(), state: Object.assign({}, S, {events: toMap(EV), canvass: toMap(CV), cfg: Object.assign({}, CFG)})}; }
+var barMsg = '';
+async function importAll(o) {
+  const inc = o && o.kind === 'baxter2027-all' && o.state && typeof o.state === 'object' ? o.state : null;
+  if (!inc) { barMsg = 'That file isn\'t a progress backup from the 2027 Engine.'; drawBar(); return; }
+  ['checks', 'scores', 'used', 'wins', 'dayEdits', 'map'].forEach(k => { if (inc[k] && typeof inc[k] === 'object') S[k] = Object.assign({}, S[k] || {}, inc[k]); });
+  if (inc.money && typeof inc.money === 'object') S.money = inc.money;
+  Object.keys(inc).forEach(k => { if (!(k in S) && !['events', 'canvass', 'cfg', 't', 'imported', 'barHidden'].includes(k)) S[k] = inc[k]; });
+  let n = 0;
+  for (const col of ['events', 'canvass']) for (const [id, d] of Object.entries(inc[col] || {})) { if (d && typeof d === 'object' && await putItem(col, id, d)) n++; }
+  if (inc.cfg && typeof inc.cfg === 'object' && Object.keys(inc.cfg).length) await putCfg(inc.cfg);
+  S.imported = Date.now(); save(); loadLocalIfNeeded(); render();
+  barMsg = 'Done. Your progress' + (n ? ', ' + n + ' calendar and door hanger item' + (n === 1 ? '' : 's') + ',' : '') + ' and money setup are in. Open this same link on your phone and it will all be there.';
+  drawBar();
+}
+function loadLocalIfNeeded() { if (!shared) loadLocal(); }
+function drawBar() {
+  const bar = document.getElementById('databar'); if (!bar) return;
+  if (window.ENGINE_ENC) {
+    bar.hidden = false;
+    bar.innerHTML = `<p><b>This site saves on this device only.</b> Your synced app keeps your phone and computer the same: checks, scores, schedule changes, calendar, door hangers and money. Move your progress there once with the two buttons.</p><div class="acts"><button class="btn g sm" type="button" id="dmove" data-label="1. Save my progress">1. Save my progress</button><a class="ghost" href="${SYNCED_URL}" target="_blank" rel="noopener">2. Open synced app</a></div>`;
+    return;
+  }
+  if ((S.barHidden || S.imported) && !barMsg) { bar.hidden = true; return; }
+  bar.hidden = false;
+  bar.innerHTML = barMsg ? `<p class="ok">${esc(barMsg)}</p><div class="acts"><button class="ghost" type="button" id="dhide">Hide</button></div>`
+    : `<p><b>This app syncs your phone and computer.</b> Coming from the GitHub site? Bring your progress over once with the file you saved there.</p><div class="acts"><label class="btn g sm filebtn">Bring in my progress<input type="file" id="dimport" accept="application/json,.json"></label><button class="ghost" type="button" id="dhide">Hide</button></div>`;
 }
 
 /* ---------- Today's posts ---------- */
@@ -1246,7 +1286,7 @@ function moneyChart() {
 }
 
 let current = 'today';
-function render() { const el = document.getElementById('v-' + current); if (!el) return; qid = 0; el.innerHTML = V[current](); if (current === 'money') moneyChart(); }
+function render() { drawBar(); const el = document.getElementById('v-' + current); if (!el) return; qid = 0; el.innerHTML = V[current](); if (current === 'money') moneyChart(); }
 /* motion: sliding tab pill, staggered entrances, count-ups, scroll reveals */
 const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tabsEl = document.getElementById('tabs');
@@ -1298,6 +1338,8 @@ document.addEventListener('click', e => {
   const mxd = e.target.closest('[data-mxdel]'); if (mxd) { const m = MN(), id = mxd.dataset.mxdel; m.extraChecks = m.extraChecks.filter(x => (x.id || x.date) !== id); save(); render(); return; }
   const msk = e.target.closest('[data-mskip]'); if (msk) { const m = MN(), k = msk.dataset.mskip; if (m.skip[k]) delete m.skip[k]; else m.skip[k] = 1; save(); render(); return; }
   const mdn = e.target.closest('[data-mdone]'); if (mdn) { const m = MN(), k = mdn.dataset.mdone; if (m.done[k]) delete m.done[k]; else m.done[k] = 1; save(); render(); return; }
+  if (e.target.id === 'dmove') { offer('engine-progress-' + dkey(new Date()) + '.json', JSON.stringify(allData()), e.target); return; }
+  if (e.target.id === 'dhide') { S.barHidden = 1; barMsg = ''; save(); drawBar(); return; }
   if (e.target.id === 'mexport') { offer('engine-money-backup-' + dkey(new Date()) + '.json', JSON.stringify(MN(), null, 1), e.target); return; }
   const dd = e.target.closest('[data-dd]'); if (dd) { dayOff = dd.dataset.dd === '0' ? 0 : dayOff + +dd.dataset.dd; chg = null; render(); animateIn(document.getElementById('v-today')); return; }
   const cg = e.target.closest('[data-chg]'); if (cg) { chg = {k: viewKey(), i: +cg.dataset.chg}; render(); const f = document.getElementById('chs'); if (f) f.focus(); return; }
@@ -1342,6 +1384,7 @@ document.addEventListener('change', e => {
   if (t.id === 'mhide') { MN().cfg.hide = t.checked; save(); render(); return; }
   if (t.dataset.mbal) { const a = MN().accts[t.dataset.mbal]; if (a) { a.bal = num(t.value); a.t = dkey(new Date()); save(); render(); } return; }
   if (t.dataset.msplit) { MN().split[t.dataset.msplit] = num(t.value); save(); render(); return; }
+  if (t.id === 'dimport' && t.files && t.files[0]) { const r = new FileReader(); r.onload = () => { let o = null; try { o = JSON.parse(r.result); } catch (x) {} importAll(o); }; r.readAsText(t.files[0]); t.value = ''; return; }
   if (t.id === 'mimport' && t.files && t.files[0]) { const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (o && typeof o === 'object' && o.cfg) { S.money = o; MN(); save(); render(); } } catch (x) {} }; r.readAsText(t.files[0]); return; }
   if (e.target.id === 'wkt') { showWeekly = e.target.checked; render(); }
   if (e.target.id === 'onhand') { const n = Math.max(0, parseInt(e.target.value, 10) || 0); putCfg({hangers: n}).then(() => render()); }
