@@ -745,15 +745,13 @@ V.tiktok = () => {
 let fname = '';
 V.agents = () => {
   const now = new Date(); const wn = ((weekNo(now) % 12) + 12) % 12; const val = P.value[wn];
-  const fv = P.friday[((weekNo(now) % 4) + 4) % 4];
-  const nm = fname.trim() || '[Name]';
+  const fl = P.friday.length, fv = P.friday[((weekNo(now) % fl) + fl) % fl];
   return `<div class="band"><div class="wrap"><h2>This week's value<span class="acc">Week ${wn + 1} of 12: ${esc(val[0])}</span></h2>
   <p class="lede">${esc(val[1])}</p>
   ${M.brief ? `<a class="feature" href="${esc(M.brief.url)}" target="_blank" rel="noopener"><small>${esc(M.brief.when)}</small><b>${esc(M.brief.title)}</b><span>${esc(M.brief.what)}</span><em>Open this week's brief ›</em></a>` : ''}
-  <div class="friday" style="margin-top:22px"><h3>The Friday text</h3><label for="fn" class="note" style="display:block">Agent's first name</label><input id="fn" value="${esc(fname)}" placeholder="First name">
-  ${quote(fv.replace('[Name]', nm) + ' ' + (wn === 0 ? '' : 'P.S. ' + val[1]), 'One at a time, from your own phone')}
-  <p class="note">Only to A and B agents who already text with you. Never a blast, never automated.</p></div>
-  <h3 style="margin-top:28px">All four Friday texts</h3>${P.friday.map(f => quote(f)).join('')}</div></div>
+  <div class="friday" style="margin-top:22px">${quote(fv, 'This week\'s Friday text')}
+  <p class="note">No names in these, so you can copy, paste and send. One at a time from your own phone, only to A and B agents who already text with you. Swap a word here and there so no two look the same. Never a blast, never automated.</p></div>
+  <h3 style="margin-top:28px">All Friday texts</h3>${P.friday.map(f => quote(f)).join('')}</div></div>
   <div class="band alt"><div class="wrap"><h2>The 40-agent inner circle<span class="acc">depth, not volume</span></h2>
   <table class="stack"><thead><tr><th>Tier</th><th>Who</th><th>How many</th><th>What they get</th></tr></thead><tbody>${P.tiers.map(t => `<tr><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td>${esc(t[3])}</td></tr>`).join('')}</tbody></table>
   <h3 style="margin-top:26px">The 12-week value rotation</h3><ol class="rl num">${P.value.map((v, i) => `<li${i === wn ? ' style="background:var(--cream)"' : ''}><span><b>${esc(v[0])}.</b> ${esc(v[1])}</span></li>`).join('')}</ol></div></div>
@@ -761,7 +759,7 @@ V.agents = () => {
   <li><span><b>Teach them.</b> "Where Do You List It?" and "Smoke Screens" become a road show: 2 office sales meetings a month. Maine agents need 21 CE hours a renewal; explore a CE partner (RESPA check). <a href="https://maine.gov/pfr/professionallicensing/professions/real-estate-commission/continuing-education">Commission</a></span></li>
   <li><span><b>Help them win.</b> Concession plans, listing buydown flyers, the Maine Offer Desk.</span></li>
   <li><span><b>Be at their open houses</b> on weekends with the flyer engine.</span></li>
-  <li><span><b>Be fast.</b> Same-day letters, updates before they ask, call back within the hour.</span></li>
+  <li><span><b>Be fast.</b> Quick answers, updates before they ask, call back within the hour.</span></li>
   <li><span><b>Show up as a person.</b> Like their listings, go to their events.</span></li>
   <li><span><b>Five handwritten notes a day.</b> Agents keep cards; they delete emails.</span></li></ol>
   <p class="note">RESPA: nothing of value to agents for referrals. Your coffee at normal amounts; co-marketing split fairly or boss-approved.</p></div></div>`;
