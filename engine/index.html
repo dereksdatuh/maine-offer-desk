@@ -714,7 +714,7 @@ function scriptHTML(t) {
   return `<div class="scr"><span class="lb">Hook, on screen in the first 2 seconds</span><p class="hk">${esc(sc.h)}</p>
   ${sc.how ? `<p class="how"><b>Before you film:</b> ${esc(sc.how)}</p>` : ''}
   ${sc.shots && sc.shots.length ? `<span class="lb">Shots</span><ol>${sc.shots.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-  <span class="lb">Say this</span><p class="say">${esc(sc.say)}</p>
+  <span class="lb">Say this</span><p class="say" style="white-space:pre-line">${esc(sc.say)}</p>
   <span class="lb">On-screen text</span><p>${sc.txt.split(' / ').map(esc).join('<br>')}</p>
   <div class="qrow" style="margin-top:14px"><span class="lb" style="margin:0">Caption</span><button class="copy" type="button" data-copy="${id}">Copy</button></div><pre id="${id}">${esc(cap)}</pre>
   ${sc.src && sc.src.length ? `<span class="lb">Sources</span><ul>${sc.src.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('')}</ul>` : ''}</div>`;
