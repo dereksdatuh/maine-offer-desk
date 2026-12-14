@@ -748,6 +748,8 @@ V.agents = () => {
   const fl = P.friday.length, fv = P.friday[((weekNo(now) % fl) + fl) % fl];
   return `<div class="band"><div class="wrap"><h2>This week's value<span class="acc">Week ${wn + 1} of 12: ${esc(val[0])}</span></h2>
   <p class="lede">${esc(val[1])}</p>
+  ${val[2] ? `<div class="idea" style="margin-top:18px"><div class="s">This week's 60-second video script</div><div class="h">${esc(val[2])}</div>${scriptHTML(val[2])}</div>` : ''}
+  ${val[3] ? `<div style="margin-top:18px">${quote(val[3], 'Text to send agents with the video link')}</div>` : ''}
   ${M.brief ? `<a class="feature" href="${esc(M.brief.url)}" target="_blank" rel="noopener"><small>${esc(M.brief.when)}</small><b>${esc(M.brief.title)}</b><span>${esc(M.brief.what)}</span><em>Open this week's brief ›</em></a>` : ''}
   <div class="friday" style="margin-top:22px">${quote(fv, 'This week\'s Friday text')}
   <p class="note">No names in these, so you can copy, paste and send. One at a time from your own phone, only to A and B agents who already text with you. Swap a word here and there so no two look the same. Never a blast, never automated.</p></div>
