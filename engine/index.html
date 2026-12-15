@@ -751,6 +751,11 @@ V.agents = () => {
   ${val[2] ? `<div class="idea" style="margin-top:18px"><div class="s">This week's 60-second video script</div><div class="h">${esc(val[2])}</div>${scriptHTML(val[2])}</div>` : ''}
   ${val[3] ? `<div style="margin-top:18px">${quote(val[3], 'Text to send agents with the video link')}</div>` : ''}
   ${M.brief ? `<a class="feature" href="${esc(M.brief.url)}" target="_blank" rel="noopener"><small>${esc(M.brief.when)}</small><b>${esc(M.brief.title)}</b><span>${esc(M.brief.what)}</span><em>Open this week's brief ›</em></a>` : ''}
+  ${M.brief && M.brief.email ? `<div style="margin-top:18px"><h3 style="margin:0 0 6px">This week's brief email<span class="acc"> ${esc(M.brief.week || '')}</span></h3>
+  <p class="note">Paste the BCC list into BCC (never To or CC), pick one subject, paste the email. Nothing sends until you hit Send.</p>
+  ${quote(M.brief.bcc, 'BCC list (' + M.brief.bccCount + ' agents)')}
+  ${(M.brief.subjects || []).map((t, i) => quote(t, 'Subject option ' + (i + 1))).join('')}
+  ${quote(M.brief.email, 'Email')}</div>` : ''}
   <div class="friday" style="margin-top:22px">${quote(fv, 'This week\'s Friday text')}
   <p class="note">No names in these, so you can copy, paste and send. One at a time from your own phone, only to A and B agents who already text with you. Swap a word here and there so no two look the same. Never a blast, never automated.</p></div>
   <h3 style="margin-top:28px">All Friday texts</h3>${P.friday.map(f => quote(f)).join('')}</div></div>
